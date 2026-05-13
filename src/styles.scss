@@ -1,1 +1,37 @@
+@use '@angular/material' as mat;
+
+/* Angular Material Theme */
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
 /* You can add global styles to this file, and also import other style files */
+
+
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.btn-search{
+    background: #3265c9;
+    color: #fff;
+    transition: 0.3s ease;
+}
+
+.btn-search:hover {
+    filter: brightness(1.1);
+}
+
+.cor-filtro {
+    color: #050b17 !important;
+}
+
+.btn-clear{
+    color: #3265c9;
+    border-color: #3265c9;
+    transition: 0.3s ease;
+}
+
+.btn-cadastrar {
+    background: #037737;
+    color: #fff;
+    transition: 0.3s ease;
+}

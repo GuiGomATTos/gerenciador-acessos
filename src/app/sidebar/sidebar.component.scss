@@ -1,0 +1,184 @@
+h1 {
+  padding: 0 1rem;
+}
+
+h2 {
+  padding: 1rem;
+}
+
+/* TOOLBAR */
+
+mat-toolbar {
+  position: fixed;
+  top: 0;
+  z-index: 2;
+}
+
+.menu {
+  background-color: #050b17 !important;
+  color: white;
+  display: flex;
+  align-items: center;
+}
+
+.menu h1 {
+  margin-left: 10px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* CONTAINER */
+
+mat-sidenav-container {
+  height: 100%;
+}
+
+/* SIDENAV */
+
+mat-sidenav {
+
+  padding-top: 3.5rem;
+
+  transition: width 0.2s ease;
+
+  overflow-x: hidden;
+
+  @media screen and (min-width: 600px) {
+    padding-top: 4rem;
+  }
+}
+
+/* CONTENT */
+
+mat-sidenav-content {
+
+  padding-top: 3.5rem;
+
+  @media screen and (min-width: 600px) {
+    padding-top: 4rem;
+  }
+}
+
+/* SIDEBAR CONTENT */
+
+.sidenav-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* MENU LIST */
+
+mat-nav-list {
+    padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch; 
+}
+
+/* MENU ITEM */
+.entry {
+  display: flex;
+  align-items: center;   /* garante alinhamento vertical */
+  justify-content: flex-start; /* texto alinhado à esquerda */
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  transition: 0.2s;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.entry:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+
+/* COLLAPSED */
+.entry-collapsed {
+  justify-content: center;  
+}
+
+/* ICON */
+
+.entry mat-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;   /* garante que o ícone fique centralizado */
+}
+
+/* USER AREA */
+
+.user-bottom {
+
+  margin-top: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 16px;
+
+  border-top: 1px solid #e5e7eb;
+
+  transition: 0.2s;
+}
+
+.user-bottom:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+/* USER COLLAPSED */
+
+.user-bottom-collapsed {
+
+  flex-direction: column;
+
+  gap: 10px;
+}
+
+/* USER LEFT */
+
+.user-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* USER ICON */
+
+.user-left mat-icon {
+
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
+
+  color: #111827;
+}
+
+/* USER INFO */
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.user-version {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* LOGOUT */
+
+.user-bottom button {
+  color: #374151;
+}

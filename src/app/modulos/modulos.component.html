@@ -1,0 +1,216 @@
+<div class="container-fluid p-3">
+
+  <!-- #region FILTROS -->
+  <form *ngIf="!mostrarFormularioCadastrarModulo" (ngSubmit)="buscarModulos()">
+    <div class="card p-3 shadow-sm rounded-4 border-0">
+      
+      <div class="d-flex align-items-center mb-1">
+        <mat-icon class="cor-filtro">filter_alt</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">Filtrar Módulos</h2>
+      </div>
+
+      <div class="row">
+        <div class="col-md-3 ">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Código</mat-label>
+            <input
+              matInput
+              placeholder="Digite o código"
+              [(ngModel)]="filtro.id"
+              name="id">
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3 ">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Código do Sistema</mat-label>
+            <input
+              matInput
+              placeholder="Digite o código do sistema"
+              [(ngModel)]="filtro.id_sistema"
+              name="id_sistema">
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3 ">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Nome</mat-label>
+            <input
+              matInput
+              placeholder="Digite o nome"
+              [(ngModel)]="filtro.nome"
+              name="nome">
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3 ">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Descrição</mat-label>
+            <input
+              matInput
+              placeholder="Digite a descrição"
+              [(ngModel)]="filtro.descricao"
+              name="descricao">
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-2 ">
+          <button
+            type="button"
+            mat-stroked-button
+            class="btn-clear"
+            (click)="limparFiltros()">
+            <mat-icon>clear</mat-icon>
+            Limpar
+          </button>
+
+          <button
+            type="submit"
+            mat-raised-button
+            class="btn-search"
+            >
+            <mat-icon>search</mat-icon>
+            Pesquisar
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </form>
+  <!-- #endregion -->
+
+  <div class="text-end mb-3 mt-3" *ngIf="!mostrarFormularioCadastrarModulo">
+    <button mat-raised-button class="btn-cadastrar" (click)="mostrarFormularioCadastrarModulo = true">
+      <mat-icon>add</mat-icon> Cadastrar Módulo
+    </button>
+  </div>
+
+  <!-- #region TABELA -->
+  <div class="card shadow-sm rounded-4 border-0 mt-3 p-3" *ngIf="!mostrarFormularioCadastrarModulo">
+    <div class="row tabela-header">
+
+      <div class="col-1 text-center">
+        Código
+      </div>
+      <div class="col-2 text-center">
+        Código do Sistema
+      </div>
+      <div class="col-3">
+        Nome
+      </div>
+      <div class="col-4">
+        Descrição
+      </div>
+      <div class="col-2 text-center">
+        Ações
+      </div>
+    </div>
+
+    <div
+      class="row tabela-linha align-items-center"
+      *ngFor="let element of dataSource.data">
+
+      <div class="col-1 text-center">
+        {{ element.id }}
+      </div>
+
+      <div class="col-2 text-center">
+        {{ element.id_sistema }}
+      </div>
+
+      <div class="col-3">
+        {{ element.nome }}
+      </div>
+
+      <div class="col-4">
+        {{ element.descricao }}
+      </div>
+
+      <div class="col-2">
+        <div class="d-flex justify-content-center gap-2">
+          
+          <button
+            mat-mini-fab
+            color="primary"
+            (click)="editar(element)">
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button
+            mat-mini-fab
+            color="warn"
+            (click)="excluir(element)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- #endregion -->
+
+  <form *ngIf="mostrarFormularioCadastrarModulo" (ngSubmit)="salvarModulo()">
+    <div class="card p-3 shadow-sm rounded-4 border-0">
+      
+      <div class="d-flex align-items-center mb-1">
+        <mat-icon class="cor-filtro">add_to_queue</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">Cadastrar Módulo</h2>
+      </div>
+
+      <div class="row">
+        <div class="col-md-3 ">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Código</mat-label>
+            <input
+              matInput
+              placeholder="Digite o código"
+              [(ngModel)]="filtro.id"
+              name="id">
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3 ">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Código do Sistema</mat-label>
+            <input
+              matInput
+              placeholder="Digite o código do sistema"
+              [(ngModel)]="filtro.id_sistema"
+              name="id_sistema">
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3 ">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Nome</mat-label>
+            <input
+              matInput
+              placeholder="Digite o nome"
+              [(ngModel)]="filtro.nome"
+              name="nome">
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3 ">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Descrição</mat-label>
+            <input
+              matInput
+              placeholder="Digite a descrição"
+              [(ngModel)]="filtro.descricao"
+              name="descricao">
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-2 ">
+          <button
+            type="submit"
+            mat-raised-button
+            class="btn-search"
+            >
+            <mat-icon>save</mat-icon>
+            Salvar
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>

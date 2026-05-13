@@ -1,0 +1,110 @@
+body{
+    background-color: #050b17 !important;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+     background-color: #050b17 !important;
+}
+
+.login-wrapper {
+    width: 100%;
+    max-width: 1250px;
+    min-height: 500px;
+    display: flex;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 28px;
+    overflow: hidden;
+    background: rgba(5, 12, 25, 0.92);
+}
+
+// lado esquerdo
+
+.login-left {
+    width: 45%;
+    position: relative;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    padding: 70px;
+    color: white;
+}
+
+.content-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+}
+
+.content-left h1 {
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 24px;
+}
+
+.content-left p {
+    font-size: 18px;
+    color: rgba(255,255,255,0.72);
+    max-width: 420px;
+    line-height: 1.7;
+}
+
+// lado direito
+
+.login-right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 500px;
+}
+
+.login-card h2 {
+    color: white;
+    font-size: 42px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.login-card span {
+    color: rgba(255,255,255,0.6);
+    font-size: 16px;
+}
+
+.form-label {
+    color: white;
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+// mobile
+@media (max-width: 991px) {
+
+  .login-wrapper {
+    min-height: auto;
+    border-radius: 24px;
+    border: none;
+  }
+
+  .login-right {
+    padding: 35px 22px;
+  }
+
+  .login-card h2 {
+    font-size: 32px;
+  }
+
+  .custom-input {
+    height: 56px;
+  }
+
+}
