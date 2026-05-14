@@ -16,10 +16,6 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
     transition: 0.3s ease;
 }
 
-.btn-search:hover {
-    filter: brightness(1.1);
-}
-
 .cor-filtro {
     color: #050b17 !important;
 }
@@ -35,3 +31,23 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
     color: #fff;
     transition: 0.3s ease;
 }
+
+.btn-voltar {
+    background: #ffa200;
+    color:#fff;
+    transition: 0.3s ease;
+}
+
+.btn-search:hover {
+    filter: brightness(1.1);
+}
+
+.btn-cadastrar:hover {
+    filter: brightness(1.1);
+}
+
+.btn-voltar:hover {
+    filter: brightness(1.1);
+}
+
+

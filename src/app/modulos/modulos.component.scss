@@ -8,6 +8,23 @@
   color: #1f2937;
 }
 
+.search-box-container {
+  padding: 8px 16px 0;
+  border-bottom: 1px solid #ccc;
+}
+
+.search-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  padding: 8px;
+  font-size: 14px;
+}
+
+.search-input::placeholder {
+  color: #999;
+}
+
 .cor-filtro {
   color: #2563eb;
 }

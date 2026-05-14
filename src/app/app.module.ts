@@ -12,6 +12,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
+import { MatSelectModule } from '@angular/material/select';
+import { ReactiveFormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { LoginComponent } from './login/login.component';
@@ -26,8 +28,7 @@ import { AuthInterceptor } from './auth.interceptor';
     LoginComponent,
     TelaGerencialComponent,
     SidebarComponent,
-    ModulosComponent,
-
+    ModulosComponent
   ],
   imports: [
     BrowserModule,
@@ -43,7 +44,9 @@ import { AuthInterceptor } from './auth.interceptor';
     MatFormFieldModule,
     MatInputModule,
     MatMenuModule,
-    MatTableModule
+    MatTableModule,
+    MatSelectModule,
+    ReactiveFormsModule,
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }

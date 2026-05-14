@@ -14,7 +14,7 @@ export class SidebarComponent implements OnInit {
   sidenav!: MatSidenav;
   isMobile= true;
   @Input() isSidebarCollapsed = false;
-  isCollapsed = true;
+  isCollapsed = false;
   usuarioLogado: string | null = null;
 
   constructor(

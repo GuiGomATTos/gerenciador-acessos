@@ -1,60 +1,72 @@
 <div class="container-fluid p-3">
-
+  
   <!-- #region FILTROS -->
-  <form *ngIf="!mostrarFormularioCadastrarModulo" (ngSubmit)="buscarModulos()">
+  <form *ngIf="!mostrarFormulario" (ngSubmit)="buscarModulos()">
+
     <div class="card p-3 shadow-sm rounded-4 border-0">
-      
-      <div class="d-flex align-items-center mb-1">
+
+      <div class="d-flex align-items-center mb-3">
         <mat-icon class="cor-filtro">filter_alt</mat-icon>
         <h2 class="ms-2 mb-0 titulo">Filtrar Módulos</h2>
       </div>
 
       <div class="row">
-        <div class="col-md-3 ">
+
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Código</mat-label>
             <input
               matInput
+              name="id"
               placeholder="Digite o código"
               [(ngModel)]="filtro.id"
-              name="id">
+            >
           </mat-form-field>
         </div>
 
-        <div class="col-md-3 ">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Código do Sistema</mat-label>
-            <input
-              matInput
-              placeholder="Digite o código do sistema"
+            <mat-label>Sistema</mat-label>
+            <mat-select
+              name="id_sistema"
+              placeholder="Selecione o sistema"
               [(ngModel)]="filtro.id_sistema"
-              name="id_sistema">
+            >
+              <mat-option
+                *ngFor="let sistema of sistemas"
+                [value]="sistema.id"
+              >
+                {{ sistema.nome }}
+              </mat-option>
+            </mat-select>
           </mat-form-field>
         </div>
 
-        <div class="col-md-3 ">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Nome</mat-label>
             <input
               matInput
+              name="nome"
               placeholder="Digite o nome"
               [(ngModel)]="filtro.nome"
-              name="nome">
+            >
           </mat-form-field>
         </div>
 
-        <div class="col-md-3 ">
+        <div class="col-md-3">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Descrição</mat-label>
             <input
               matInput
+              name="descricao"
               placeholder="Digite a descrição"
               [(ngModel)]="filtro.descricao"
-              name="descricao">
+            >
           </mat-form-field>
         </div>
 
-        <div class="col-12 d-flex justify-content-end gap-2 ">
+        <div class="col-12 d-flex justify-content-end gap-2">
           <button
             type="button"
             mat-stroked-button
@@ -67,150 +79,161 @@
           <button
             type="submit"
             mat-raised-button
-            class="btn-search"
-            >
+            class="btn-search">
             <mat-icon>search</mat-icon>
             Pesquisar
           </button>
-
         </div>
       </div>
     </div>
   </form>
   <!-- #endregion -->
 
-  <div class="text-end mb-3 mt-3" *ngIf="!mostrarFormularioCadastrarModulo">
-    <button mat-raised-button class="btn-cadastrar" (click)="mostrarFormularioCadastrarModulo = true">
-      <mat-icon>add</mat-icon> Cadastrar Módulo
+  <!-- #region BOTÃO CADASTRAR -->
+  <div
+    class="text-end mt-3 mb-3"
+    *ngIf="!mostrarFormulario">
+
+    <button
+      mat-raised-button
+      class="btn-cadastrar"
+      (click)="exibirFormularioCadastrarModulo()">
+
+      <mat-icon>add</mat-icon>
+      Cadastrar Módulo
+
     </button>
   </div>
 
-  <!-- #region TABELA -->
-  <div class="card shadow-sm rounded-4 border-0 mt-3 p-3" *ngIf="!mostrarFormularioCadastrarModulo">
-    <div class="row tabela-header">
+  <!-- #endregion -->
 
-      <div class="col-1 text-center">
-        Código
-      </div>
-      <div class="col-2 text-center">
-        Código do Sistema
-      </div>
-      <div class="col-3">
-        Nome
-      </div>
-      <div class="col-4">
-        Descrição
-      </div>
-      <div class="col-2 text-center">
-        Ações
-      </div>
+  <!-- #region TABELA -->
+  <div class="card shadow-sm rounded-4 border-0 p-3 mt-3" *ngIf="!mostrarFormulario">
+    <div class="row tabela-header">
+      <div class="col-1 text-center">Código</div>
+      <div class="col-2 text-center">Sistema</div>
+      <div class="col-3">Nome</div>
+      <div class="col-4">Descrição</div>
+      <div class="col-2 text-center">Ações</div>
     </div>
 
-    <div
-      class="row tabela-linha align-items-center"
-      *ngFor="let element of dataSource.data">
-
-      <div class="col-1 text-center">
-        {{ element.id }}
-      </div>
-
-      <div class="col-2 text-center">
-        {{ element.id_sistema }}
-      </div>
-
-      <div class="col-3">
-        {{ element.nome }}
-      </div>
-
-      <div class="col-4">
-        {{ element.descricao }}
-      </div>
-
+    <div class="row tabela-linha align-items-center" *ngFor="let modulo of dataSource.data">
+      <div class="col-1 text-center">{{ modulo.id }}</div>
+      <div class="col-2 text-center">{{ modulo.id_sistema }}</div>
+      <div class="col-3">{{ modulo.nome }}</div>
+      <div class="col-4">{{ modulo.descricao }}</div>
       <div class="col-2">
         <div class="d-flex justify-content-center gap-2">
-          
           <button
             mat-mini-fab
             color="primary"
-            (click)="editar(element)">
+            (click)="editar(modulo)">
             <mat-icon>edit</mat-icon>
           </button>
 
           <button
             mat-mini-fab
             color="warn"
-            (click)="excluir(element)">
+            (click)="excluir(modulo)">
             <mat-icon>delete</mat-icon>
           </button>
+
         </div>
       </div>
     </div>
   </div>
+
   <!-- #endregion -->
 
-  <form *ngIf="mostrarFormularioCadastrarModulo" (ngSubmit)="salvarModulo()">
+  <!-- #region FORMULÁRIO -->
+  <form *ngIf="mostrarFormulario" #formModulo="ngForm">
+
     <div class="card p-3 shadow-sm rounded-4 border-0">
-      
-      <div class="d-flex align-items-center mb-1">
-        <mat-icon class="cor-filtro">add_to_queue</mat-icon>
-        <h2 class="ms-2 mb-0 titulo">Cadastrar Módulo</h2>
+
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">{{ modoEditar ? 'edit' : 'add_to_queue' }}</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">
+          {{ modoEditar ? 'Editar Módulo - ' + dadosEdicao?.id : 'Cadastrar Módulo'}}
+        </h2>
       </div>
 
       <div class="row">
-        <div class="col-md-3 ">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Código</mat-label>
-            <input
-              matInput
-              placeholder="Digite o código"
-              [(ngModel)]="filtro.id"
-              name="id">
-          </mat-form-field>
-        </div>
-
-        <div class="col-md-3 ">
+        
+        <div class="col-md-4">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Código do Sistema</mat-label>
-            <input
-              matInput
-              placeholder="Digite o código do sistema"
-              [(ngModel)]="filtro.id_sistema"
-              name="id_sistema">
+            
+            <mat-select
+              required
+              name="id_sistema"
+              #idSistema="ngModel"
+              [(ngModel)]="cadastro.id_sistema">
+              <mat-option
+                *ngFor="let sistema of sistemas"
+                [value]="sistema.id">
+                {{ sistema.nome }}
+              </mat-option>
+            </mat-select>
+
+            <mat-error *ngIf="idSistema.invalid && idSistema.touched">
+              Campo obrigatório
+            </mat-error>
           </mat-form-field>
         </div>
 
-        <div class="col-md-3 ">
+        <div class="col-md-4">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Nome</mat-label>
             <input
               matInput
-              placeholder="Digite o nome"
-              [(ngModel)]="filtro.nome"
-              name="nome">
+              required
+              name="nome"
+              #nome="ngModel"
+              [(ngModel)]="cadastro.nome">
+            <mat-error *ngIf="nome.invalid && nome.touched">
+              Campo obrigatório
+            </mat-error>
           </mat-form-field>
         </div>
 
-        <div class="col-md-3 ">
+        <div class="col-md-4">
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Descrição</mat-label>
             <input
               matInput
-              placeholder="Digite a descrição"
-              [(ngModel)]="filtro.descricao"
-              name="descricao">
+              required
+              name="descricao"
+              #descricao="ngModel"
+              [(ngModel)]="cadastro.descricao">
+            <mat-error *ngIf="descricao.invalid && descricao.touched">
+              Campo obrigatório
+            </mat-error>
           </mat-form-field>
         </div>
 
-        <div class="col-12 d-flex justify-content-end gap-2 ">
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            mat-raised-button
+            class="btn-voltar"
+            (click)="exibirFiltros()">
+            <mat-icon>navigate_before</mat-icon>
+            Voltar
+          </button>
           <button
             type="submit"
             mat-raised-button
             class="btn-search"
-            >
+            (click)="salvar(formModulo)">
             <mat-icon>save</mat-icon>
-            Salvar
+            {{ modoEditar ? 'Atualizar' : 'Salvar' }}
           </button>
         </div>
+
       </div>
     </div>
   </form>
+  <!-- #endregion -->
+
+</div>
+
