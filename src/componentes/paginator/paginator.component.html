@@ -1,0 +1,26 @@
+<div class="paginador">
+    <span class="pagina-info">
+        Página {{ paginaAtual }} de {{ totalPaginas() }}
+    </span>
+    <div class="gap-1 d-flex">
+        <button
+            mat-stroked-button
+            color="primary"
+            (click)="paginaAnterior()"
+            [disabled]="paginaAtual === 1">
+
+        Anterior    
+        </button>
+
+    
+  <button
+    mat-stroked-button
+    color="primary"
+    (click)="proximaPagina()"
+    [disabled]="paginaAtual === totalPaginas()">
+
+    Próxima
+
+  </button>
+    </div>
+</div>

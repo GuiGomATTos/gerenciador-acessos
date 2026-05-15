@@ -1,0 +1,24 @@
+.paginador {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  margin-top: 20px;
+  border-top: 1px solid #ececec;
+  flex-wrap: wrap;       /* permite quebrar linha se faltar espaço */
+  gap: 12px;             /* espaçamento entre elementos */
+}
+
+.pagina-info {
+  font-weight: 500;
+  color: #555;
+}
+
+/* Ajuste para telas menores */
+@media (max-width: 768px) {
+
+  .pagina-info {
+    text-align: center;
+    width: 100%;
+  }
+}

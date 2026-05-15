@@ -21,6 +21,8 @@ import { TelaGerencialComponent } from './tela-gerencial/tela-gerencial.componen
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { ModulosComponent } from './modulos/modulos.component';
 import { AuthInterceptor } from './auth.interceptor';
+import { PaginatorComponent } from 'src/componentes/paginator/paginator.component';
+import { SistemaComponent } from './sistema/sistema.component';
 
 @NgModule({
   declarations: [
@@ -28,7 +30,9 @@ import { AuthInterceptor } from './auth.interceptor';
     LoginComponent,
     TelaGerencialComponent,
     SidebarComponent,
-    ModulosComponent
+    ModulosComponent,
+    PaginatorComponent,
+    SistemaComponent
   ],
   imports: [
     BrowserModule,

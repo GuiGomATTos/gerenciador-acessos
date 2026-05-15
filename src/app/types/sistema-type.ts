@@ -1,17 +1,23 @@
-export interface FiltroSistemas {
-    id: string;
+export interface BaseSistema {
+    id?: string;
     nome: string;
     descricao: string;
 }
 
-export interface Sistemas { 
-    id: string;
-    nome: string;
-    descricao: string;
-}
-
-export const DEFAULT_SISTEMA_FILTER: FiltroSistemas = {
+export const DEFAULT_SISTEMA : BaseSistema = {
     id: '',
     nome: '',
     descricao: ''
-};
+}
+
+export interface CadastrarSistema extends BaseSistema {
+    id_sistema?: string;
+}
+
+export interface Sistemas extends BaseSistema {
+    id: string;
+    nome: string;
+    descricao: string;
+}
+
+export interface FiltroSistema extends Partial<BaseSistema> {}

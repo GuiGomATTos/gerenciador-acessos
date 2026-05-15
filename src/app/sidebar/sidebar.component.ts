@@ -44,7 +44,7 @@ export class SidebarComponent implements OnInit {
    toggleMenu() {
      if(this.isMobile){
       this.sidenav.toggle();
-      this.isCollapsed = false; // On mobile, the menu can never be collapsed
+      this.isCollapsed = false; 
     } else {
       this.sidenav.open(); // On desktop/tablet, the menu can never be fully closed
       this.isCollapsed = !this.isCollapsed;

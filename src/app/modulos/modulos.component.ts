@@ -8,7 +8,7 @@ import {
   Modulo
 } from '../types/modulos-type';
 
-import { DEFAULT_SISTEMA_FILTER, Sistemas } from '../types/sistema-type';
+import { BaseSistema, DEFAULT_SISTEMA } from '../types/sistema-type';
 
 import { ModulosService } from '../services/modulos.service';
 import { SistemaService } from '../services/sistema.service';
@@ -26,7 +26,7 @@ export class ModulosComponent implements OnInit {
 
   cadastro: CadastroModulo = this.getCadastroInicial();
 
-  sistemas: Sistemas[] = [];
+  sistemas: BaseSistema[] = [];
 
   dataSource = new MatTableDataSource<Modulo>([]);
 
@@ -43,6 +43,11 @@ export class ModulosComponent implements OnInit {
     'acoes'
   ];
 
+  paginaAtual = 1;
+  itensPorPagina = 5;
+
+  dadosPaginados: any[] = [];
+
   constructor(
     private moduloService: ModulosService,
     private sistemaService: SistemaService,
@@ -54,8 +59,19 @@ export class ModulosComponent implements OnInit {
     this.buscarSistemas();
   }
 
+  atualizarPaginacao(): void {
+    const inicio = (this.paginaAtual - 1) * this.itensPorPagina;
+    const fim = inicio + this.itensPorPagina;
+    this.dadosPaginados = this.dataSource.data.slice(inicio, fim);
+  }
+
+  onPaginaChange(pagina: number): void {
+    this.paginaAtual = pagina;
+    this.atualizarPaginacao();
+  }
+
   buscarSistemas(): void {
-    this.sistemaService.buscarSistemas({...DEFAULT_SISTEMA_FILTER}).subscribe((sistemas: Sistemas[]) => {
+    this.sistemaService.buscarSistemas({...DEFAULT_SISTEMA}).subscribe((sistemas: BaseSistema[]) => {
         this.sistemas = sistemas;
       });
   }
@@ -63,6 +79,8 @@ export class ModulosComponent implements OnInit {
   buscarModulos(): void {
     this.moduloService.buscarModulos(this.filtro).subscribe((modulos: Modulo[]) => {
         this.dataSource.data = modulos;
+        this.paginaAtual = 1;
+        this.atualizarPaginacao();
     });
   }
 

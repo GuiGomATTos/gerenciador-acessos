@@ -1,0 +1,196 @@
+<div class="container-fluid p-3">
+
+    <!-- #region FILTROS -->
+    <form *ngIf="!mostrarFormulario" (ngSubmit)="buscarSistemas()">
+
+    <div class="card p-3 shadow-sm rounded-4 border-0">
+
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">filter_alt</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">Filtrar Sistemas</h2>
+      </div>
+
+      <div class="row">
+
+        <div class="col-md-3">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Código</mat-label>
+            <input
+              matInput
+              name="id"
+              placeholder="Digite o código"
+              [(ngModel)]="filtro.id"
+            >
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Nome</mat-label>
+            <input
+              matInput
+              name="nome"
+              placeholder="Digite o nome"
+              [(ngModel)]="filtro.nome"
+            >
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Descrição</mat-label>
+            <input
+              matInput
+              name="descricao"
+              placeholder="Digite a descrição"
+              [(ngModel)]="filtro.descricao"
+            >
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            mat-stroked-button
+            class="btn-clear"
+            (click)="limparFiltros()">
+            <mat-icon>clear</mat-icon>
+            Limpar
+          </button>
+
+          <button
+            type="submit"
+            mat-raised-button
+            class="btn-search">
+            <mat-icon>search</mat-icon>
+            Pesquisar
+          </button>
+        </div>
+      </div>
+    </div>
+    </form>
+    <!-- #endregion -->
+
+    <!-- #region Cadastrar Sistema -->
+    <div
+        class="text-end mt-3 mb-3"
+        *ngIf="!mostrarFormulario">
+
+        <button
+        mat-raised-button
+        class="btn-cadastrar"
+        (click)="exibirFormularioCadastrarSistema()">
+        <mat-icon>add</mat-icon>
+        Cadastrar Sistema
+        </button>
+    </div>
+    <!-- #endregion -->
+
+  <div class="card shadow-sm rounded-4 border-0 p-3 mt-3"  *ngIf="!mostrarFormulario">
+    <div class="row tabela-header">
+      <div class="col-1 text-center">Código</div>
+      <div class="col-3">Nome</div>
+      <div class="col-4">Descrição</div>
+      <div class="col-2 text-center">Ações</div>
+    </div>
+
+    <div class="row tabela-linha align-items-center" *ngFor="let sistema of dadosPaginados">
+      <div class="col-1 text-center"><span class="titulo-mobile">Código:</span>{{ sistema.id }}</div>
+      <div class="col-3"><span class="titulo-mobile">Nome:</span> {{ sistema.nome }}</div>
+      <div class="col-4"><span class="titulo-mobile">Descrição:</span> {{ sistema.descricao }}</div>
+      <div class="col-2">
+        <div class="d-flex justify-content-center gap-2">
+          <button
+            mat-mini-fab
+            color="primary"
+            (click)="editar(sistema)">
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button
+            mat-mini-fab
+            color="warn"
+            (click)="excluir(sistema)">
+            <mat-icon>delete</mat-icon>
+          </button>
+
+        </div>
+      </div>
+    </div>
+    <app-paginator
+      [paginaAtual]="paginaAtual"
+      [totalItens]="dataSource.data.length"
+      [itensPorPagina]="itensPorPagina"
+      (paginaChange)="onPaginaChange($event)">
+    </app-paginator>
+  </div>
+
+  <form *ngIf="mostrarFormulario" #formModulo="ngForm">
+
+    <div class="card p-3 shadow-sm rounded-4 border-0">
+
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">{{ modoEditar ? 'edit' : 'device_hub' }}</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">
+          {{ modoEditar ? 'Editar Sistema - ' + dadosEdicao?.id : 'Cadastrar Sistema'}}
+        </h2>
+      </div>
+
+      <div class="row">
+        
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Nome</mat-label>
+            <input
+              matInput
+              required
+              name="nome"
+              #nome="ngModel"
+              [(ngModel)]="cadastro.nome">
+            <mat-error *ngIf="nome.invalid && nome.touched">
+              Campo obrigatório
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Descrição</mat-label>
+            <input
+              matInput
+              required
+              name="descricao"
+              #descricao="ngModel"
+              [(ngModel)]="cadastro.descricao">
+            <mat-error *ngIf="descricao.invalid && descricao.touched">
+              Campo obrigatório
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            mat-raised-button
+            class="btn-voltar"
+            (click)="exibirFiltros()">
+            <mat-icon>navigate_before</mat-icon>
+            Voltar
+          </button>
+          <button
+            type="submit"
+            mat-raised-button
+            class="btn-search"
+            (click)="salvar(formModulo)">
+            <mat-icon>save</mat-icon>
+            {{ modoEditar ? 'Atualizar' : 'Salvar' }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </form>
+
+
+  </div>

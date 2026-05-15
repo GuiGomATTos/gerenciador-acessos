@@ -62,6 +62,8 @@ export class AlertComponent {
       cancelButtonColor: '#d33',
       confirmButtonText: 'Sim',
       cancelButtonText: 'Não',
+      heightAuto: false,   // evita que o modal “empurre” o layout
+      backdrop: true, 
       ...options
     });
   }

@@ -117,11 +117,11 @@
       <div class="col-2 text-center">Ações</div>
     </div>
 
-    <div class="row tabela-linha align-items-center" *ngFor="let modulo of dataSource.data">
-      <div class="col-1 text-center">{{ modulo.id }}</div>
-      <div class="col-2 text-center">{{ modulo.id_sistema }}</div>
-      <div class="col-3">{{ modulo.nome }}</div>
-      <div class="col-4">{{ modulo.descricao }}</div>
+    <div class="row tabela-linha align-items-center" *ngFor="let modulo of dadosPaginados">
+      <div class="col-1 text-center"><span class="titulo-mobile">Código:</span>{{ modulo.id }}</div>
+      <div class="col-2 text-center"><span class="titulo-mobile">Sistema:</span> {{ modulo.id_sistema }}</div>
+      <div class="col-3"><span class="titulo-mobile">Nome:</span> {{ modulo.nome }}</div>
+      <div class="col-4"><span class="titulo-mobile">Descrição:</span> {{ modulo.descricao }}</div>
       <div class="col-2">
         <div class="d-flex justify-content-center gap-2">
           <button
@@ -141,6 +141,12 @@
         </div>
       </div>
     </div>
+    <app-paginator
+      [paginaAtual]="paginaAtual"
+      [totalItens]="dataSource.data.length"
+      [itensPorPagina]="itensPorPagina"
+      (paginaChange)="onPaginaChange($event)">
+    </app-paginator>
   </div>
 
   <!-- #endregion -->
