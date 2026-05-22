@@ -1,43 +1,267 @@
-<div class="p-3">
-  <form>
-    <div class="row">
-      <div class="col-md-3">
-        <mat-form-field appearance="outline" class="w-100">
-          <mat-label>CNPJ da Empresa</mat-label>
-          <input matInput placeholder="Digite o CNPJ" [(ngModel)]="filtro.cnpj" name="cnpj">
-        </mat-form-field>
+<div class="container-fluid p-3">
+  <!-- #region FILTROS -->
+    <form *ngIf="!mostrarFormulario" >
+        <div class="card p-3 shadow-sm rounded-4 border-0">
+
+            <div class="d-flex align-items-center mb-3">
+                <mat-icon class="cor-filtro">filter_alt</mat-icon>
+                <h2 class="ms-2 mb-0 titulo">Filtrar Acessos</h2>
+            </div>
+
+            <div class="row">
+                  
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Nome</mat-label>
+                <input matInput placeholder="Digite o nome" [(ngModel)]="filtro.nome" name="nome">
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Nome Fantasia</mat-label>
+                <input matInput placeholder="Digite o nome fantasia" [(ngModel)]="filtro.nomeFantasia" name="nomeFantasia">
+              </mat-form-field>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2">
+              <button
+                type="button"
+                mat-stroked-button
+                class="btn-clear"
+                (click)="limparFiltros()">
+                <mat-icon>clear</mat-icon>
+                Limpar
+              </button>
+              <button
+                type="submit"
+                mat-raised-button
+                class="btn-search">
+                <mat-icon>search</mat-icon>
+                Pesquisar
+              </button>    
+            </div>
+
+          </div>
+        </div>
+    </form>
+    <!-- #endregion -->
+    
+    <!-- #region BOTÃO CADASTRAR -->
+  <div
+    class="text-end mt-3 mb-3"
+    *ngIf="!mostrarFormulario">
+    <button
+      mat-raised-button
+      class="btn-cadastrar"
+      (click)="exibirFormularioConfigurarAcessos(true)">
+      <mat-icon>add</mat-icon>
+        Configurar Acessos
+    </button>
+  </div>
+  <!-- #endregion -->
+
+
+  <!-- #region FORMULÁRIO -->
+  <ng-container *ngIf="mostrarFormulario">
+  <form  #formModulo="ngForm">
+
+    <div class="card p-3 shadow-sm rounded-4 border-0">
+
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">{{ modoEditar ? 'edit' : 'add_to_queue' }}</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">
+          {{ modoEditar ? 'Editar modulos/sistema do contrato - ' + dadosEdicao?.cnpj : 'Cadastrar Contrato'}}
+        </h2>
       </div>
 
-      <div class="col-md-3">
-        <mat-form-field appearance="outline" class="w-100">
-          <mat-label>Nome</mat-label>
-          <input matInput placeholder="Digite o nome" [(ngModel)]="filtro.nome" name="nome">
-        </mat-form-field>
+      <div class="row">
+        <div class="col-md-5">
+          <mat-form-field class="w-100">
+            <mat-select [formControl]="contratosCtrl" placeholder="Pesquise o nome da empresa">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="contratosFilterCtrl"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option *ngFor="let c of filteredContratos | async" [value]="c.id">
+                {{c.cnpj}} - {{c.nome_fantasia}} | Nº Contrato {{c.id}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        
+        <div class="col-md-5">
+          <button
+            mat-raised-button
+            class="btn-search"
+            (click)="buscarInformacoesContrato(contratosCtrl.value)">
+            <mat-icon>search</mat-icon>
+            Buscar Informações
+          </button>
+        </div>
+      
       </div>
 
-      <div class="col-md-3">
-        <mat-form-field appearance="outline" class="w-100">
-          <mat-label>Nome Fantasia</mat-label>
-          <input matInput placeholder="Digite o nome fantasia" [(ngModel)]="filtro.nomeFantasia" name="nomeFantasia">
-        </mat-form-field>
+    </div>
+
+   
+  </form>
+  <!-- #endregion -->
+
+  <form *ngIf="dadosEmpresa">
+    <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" >
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">supervisor_account</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">
+          Dados do cliente
+        </h2>
       </div>
+     
+      <div class="row">
+        
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>CNPJ</mat-label>
+            <input matInput [value]="dadosEmpresa?.codigo" name="codigo" disabled>
+          </mat-form-field>
+        </div>
 
-<div class="col-md-3">
-  <mat-form-field appearance="outline" class="w-100">
-    <mat-label>Documento ou Código</mat-label>
-    <input 
-      matInput 
-      placeholder="Digite o documento ou código" 
-      [(ngModel)]="filtro.documentoCodigo" 
-      name="documentoCodigo"
-      type="text">
-  </mat-form-field>
-</div>
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Razão social</mat-label>
+            <input matInput [value]="dadosEmpresa?.razao_social" name="razao_social" disabled>
+          </mat-form-field>
+        </div>
 
-
-      <div class="col-12 text-end">
-        <button mat-raised-button color="primary"><i class="material-icons">search</i> </button>
-      </div>
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Nome representante</mat-label>
+            <input matInput [value]="dadosEmpresa?.nome" name="nome_representante" disabled>
+          </mat-form-field>
+        </div>   
+      </div>             
     </div>
   </form>
+
+  
+  <form *ngIf="dadosEmpresa">
+    <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" >
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">toll</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">
+          Dados do contrato
+        </h2>
+      </div>
+     
+      <div class="row">
+      
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>ID documento</mat-label>
+            <input matInput [value]="dadosContrato?.id_documento" name="id_documento" disabled>
+          </mat-form-field>
+        </div>   
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>ID pasta cofre</mat-label>
+            <input matInput [value]="dadosContrato?.id_pasta_cofre" name="id_pasta_cofre" disabled>
+          </mat-form-field>
+        </div>  
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>ID contrato</mat-label>
+            <input matInput [value]="dadosContrato?.id" name="id" disabled>
+          </mat-form-field>
+        </div>   
+      </div>             
+    </div>
+  </form>
+
+    <form *ngIf="dadosEmpresa">
+    <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" >
+      
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">computer</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">
+          Selecione as configuração do Sistema 
+        </h2>
+      </div>
+     
+      <div class="row">
+        
+        <div class="col-md-6">
+          <mat-form-field class="w-100">
+            <mat-select [formControl]="sistemaCtrl" placeholder="Pesquise o nome da empresa" multiple="true" (selectionChange)="onSistemaSelecionado($event)">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="sistemasFilterCtrl"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option *ngFor="let s of filteredSistemas | async" [value]="s.id">
+                {{s.id}} - {{s.nome}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>   
+
+      </div>             
+    </div>
+  </form>
+
+  <form *ngIf="modulos.length>0">
+    <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" >
+      
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">view_week</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">
+          Selecione os modulos
+        </h2>
+      </div>
+     
+      <div class="row">
+        
+        <div class="col-md-6">
+          <mat-form-field class="w-100">
+            <mat-select [formControl]="modulosCtrl" placeholder="Pesquise o nome da empresa" multiple="true" (selectionChange)="onModulosSelecionado($event)">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="modulosFilterCtrl"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option *ngFor="let m of filteredModulos | async" [value]="m.id">
+                {{m.id}} - {{m.nome}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>   
+
+      </div>             
+    </div>
+  </form>
+
+  <div class="d-flex justify-content-end gap-3 mt-3">
+
+      <button
+        mat-raised-button
+        class="btn-voltar"
+        *ngIf="mostrarFormulario"
+        (click)="exibirFormularioConfigurarAcessos(false)"
+        >
+        <mat-icon>navigate_before</mat-icon>
+          Voltar
+      </button>
+ 
+
+
+      <button
+      *ngIf="podeSalvar"
+        mat-raised-button
+        class="btn-cadastrar"
+        (click)="salvarDadosContrato()">
+        <mat-icon>save</mat-icon>
+          Cadastrar Acessos
+      </button>
+
+
+  </div>
+  </ng-container>
+
 </div>
+
+

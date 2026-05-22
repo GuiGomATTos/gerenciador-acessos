@@ -16,7 +16,7 @@ export class AuthGuard implements CanActivate {
     const now = Math.floor(Date.now() / 1000);
     if (now < +exp) {
       console.log('Token válido, acesso permitido');
-      return true; // apenas libera a rota
+      return true; 
     } else {
       console.log('Token expirado, redirecionando para login');
       sessionStorage.removeItem('token');

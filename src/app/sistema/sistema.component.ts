@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { BaseSistema, CadastrarSistema, FiltroSistema, Sistemas } from '../types/sistema-type';
+import { BaseSistema, CadastrarSistema, DEFAULT_SISTEMA, FiltroSistema, Sistemas } from '../types/sistema-type';
 import { AlertComponent } from 'src/componentes/alert/alert.component';
 import { SistemaService } from '../services/sistema.service';
 import { MatTableDataSource } from '@angular/material/table';
@@ -12,7 +12,7 @@ import { NgForm } from '@angular/forms';
 })
 export class SistemaComponent implements OnInit {
 
-  filtro: FiltroSistema = this.getFiltroInicial();
+  filtro: FiltroSistema = {...DEFAULT_SISTEMA};
   mostrarFormulario = false;
   dadosPaginados: any[] = [];
   sistemas: BaseSistema[] = [];
@@ -61,6 +61,7 @@ export class SistemaComponent implements OnInit {
   exibirFormularioCadastrarSistema(){
     this.mostrarFormulario = true;
     this.modoEditar = false;
+    this.cadastro = this.getCadastroInicial();
   }
 
   exibirFiltros(): void {
@@ -85,8 +86,8 @@ export class SistemaComponent implements OnInit {
     this.modoEditar = true;
     this.dadosEdicao = sistema;
 
-    this.cadastro = {
-      id: sistema.id,
+    this.cadastro = { 
+      id_sistema: sistema.id,
       nome: sistema.nome,
       descricao: sistema.descricao
     };
@@ -114,45 +115,43 @@ export class SistemaComponent implements OnInit {
   }
 
   salvar(form: NgForm): void {
-    this.modoEditar? this.salvarEdicao(form): this.salvarSistema(form);
-  }
-
-  salvarEdicao(form: NgForm){
     if (form.invalid) {
       Object.values(form.controls).forEach(control => {
-      control.markAsTouched();
+        control.markAsTouched();
       });
       this.alerta.toast('Preencha todos os campos obrigatórios antes de salvar.','error');
       return;
     }
-    
-    if (!this.dadosEdicao?.id) {
-      this.alerta.error('Sistema inválido para edição.');
-      return;
-    }
 
-    this.sistemaService.editarSistema(this.dadosEdicao.id, this.cadastro).subscribe({
-      next: () => {
-        this.alerta.toast('Sistema editado com sucesso!','success');
-        this.buscarSistemas();
-        this.fecharFormulario();
-      },
-      error: () => {
-        this.alerta.error('Falha ao editar o sistema.');
+    if (this.modoEditar) {
+      if (!this.dadosEdicao?.id) {
+        this.alerta.error('Sistema inválido para edição.');
+        return;
       }
-    });
-  }
 
-  salvarSistema(form: NgForm){
-      if (form.invalid) {
-      Object.values(form.controls).forEach(control => {
-      control.markAsTouched();
+      // Ensure we don't send id in the body; use dadosEdicao.id in the URL
+      const payload = { ...this.cadastro } as any;
+      delete payload.id;
+      delete payload.id_sistema;
+
+      this.sistemaService.editarSistema(this.dadosEdicao.id, payload).subscribe({
+        next: () => {
+          this.alerta.toast('Sistema editado com sucesso!','success');
+          this.buscarSistemas();
+          this.fecharFormulario();
+        },
+        error: () => {
+          this.alerta.error('Falha ao editar o sistema.');
+        }
       });
-      this.alerta.toast('Preencha todos os campos obrigatórios antes de salvar.','error');
-      return;
-    }
 
-    this.sistemaService.salvarSistema(this.cadastro).subscribe({
+    } else {
+      // Create: ensure payload doesn't contain id
+      const payload = { ...this.cadastro } as any;
+      delete payload.id;
+      delete payload.id_sistema;
+
+      this.sistemaService.salvarSistema(payload).subscribe({
         next: () => {
           this.alerta.toast('Sistema salvo com sucesso!','success');
           this.buscarSistemas();
@@ -162,6 +161,7 @@ export class SistemaComponent implements OnInit {
           this.alerta.error('Falha ao salvar o sistema.');
         }
       });
+    }
   }
 
   getCadastroInicial(): CadastrarSistema {
@@ -177,6 +177,5 @@ export class SistemaComponent implements OnInit {
     this.dadosEdicao = null;
     this.cadastro = this.getCadastroInicial();
   }
-  
 
 }

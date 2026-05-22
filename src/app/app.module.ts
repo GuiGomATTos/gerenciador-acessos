@@ -12,7 +12,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
-import { MatSelectModule } from '@angular/material/select';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -23,6 +22,12 @@ import { ModulosComponent } from './modulos/modulos.component';
 import { AuthInterceptor } from './auth.interceptor';
 import { PaginatorComponent } from 'src/componentes/paginator/paginator.component';
 import { SistemaComponent } from './sistema/sistema.component';
+import { UsuarioComponent } from './usuario/usuario.component';
+import { ClientesComponent } from './clientes/clientes.component';
+import { PermissaoComponent } from './permissao/permissao.component';
+import { MatSelectModule } from '@angular/material/select';
+import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
+import { MatMultiSelectSearchComponent } from './mat-multi-select-search/mat-multi-select-search.component';
 
 @NgModule({
   declarations: [
@@ -32,7 +37,11 @@ import { SistemaComponent } from './sistema/sistema.component';
     SidebarComponent,
     ModulosComponent,
     PaginatorComponent,
-    SistemaComponent
+    SistemaComponent,
+    UsuarioComponent,
+    ClientesComponent,
+    PermissaoComponent,
+    MatMultiSelectSearchComponent
   ],
   imports: [
     BrowserModule,
@@ -51,6 +60,7 @@ import { SistemaComponent } from './sistema/sistema.component';
     MatTableModule,
     MatSelectModule,
     ReactiveFormsModule,
+    NgxMatSelectSearchModule
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }

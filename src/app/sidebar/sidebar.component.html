@@ -81,7 +81,20 @@
             </div>
           </a>
 
-          <a mat-list-item routerLink="/usuarios">
+          <a mat-list-item routerLink="/permissao">
+            <div class="entry"
+              [class.entry-collapsed]="isCollapsed"
+            >
+              <mat-icon>
+                lock
+              </mat-icon>
+              <span *ngIf="!isCollapsed">
+                Permissões
+              </span>
+            </div>
+          </a>
+          
+          <a mat-list-item routerLink="/usuarios" *ngIf="usuarioLogado === 'admin'">
             <div class="entry"
               [class.entry-collapsed]="isCollapsed"
             >
@@ -93,6 +106,8 @@
               </span>
             </div>
           </a>
+
+
 
         </mat-nav-list>
 

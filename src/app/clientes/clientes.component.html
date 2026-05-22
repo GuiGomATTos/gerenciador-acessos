@@ -1,0 +1,169 @@
+<div class="container-fluid p-3">
+    
+    <!-- #region FILTROS -->
+    <form *ngIf="!mostrarFormulario" (ngSubmit)="buscarClientes()">
+        <div class="card p-3 shadow-sm rounded-4 border-0">
+
+            <div class="d-flex align-items-center mb-3">
+                <mat-icon class="cor-filtro">filter_alt</mat-icon>
+                <h2 class="ms-2 mb-0 titulo">Filtrar Clientes</h2>
+            </div>
+
+            <div class="row">
+            
+                <div class="col-md-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>CNPJ</mat-label>
+                        <input
+                        matInput
+                        name="cnpj"
+                        placeholder="Digite o CNPJ"
+                        [(ngModel)]="filtro.documento"
+                        >
+                    </mat-form-field>
+                </div>
+
+                <div class="col-md-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Nome</mat-label>
+                        <input
+                        matInput
+                        name="nome"
+                        placeholder="Digite o nome"
+                        [(ngModel)]="filtro.nome"
+                        >
+                    </mat-form-field>
+                </div>
+
+                <div class="col-md-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Nome Fantasia</mat-label>
+                        <input
+                        matInput
+                        name="nomeFantasia"
+                        placeholder="Digite o nome fantasia"
+                        [(ngModel)]="filtro.nomeFantasia"
+                        >
+                    </mat-form-field>
+                </div>
+
+
+                <div class="col-12 d-flex justify-content-end gap-2">
+                    <button
+                        type="button"
+                        mat-stroked-button
+                        class="btn-clear"
+                        (click)="limparFiltros()">
+                        <mat-icon>clear</mat-icon>
+                        Limpar
+                    </button>
+
+                    <button
+                        type="submit"
+                        mat-raised-button
+                        class="btn-search">
+                        <mat-icon>search</mat-icon>
+                        Pesquisar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+    <!-- #endregion -->
+
+    <!-- #region Formulário de Cadastro/Edição -->
+  <form *ngIf="mostrarFormulario" #formModulo="ngForm">
+
+    <div class="card p-3 shadow-sm rounded-4 border-0">
+
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">device_hub</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">
+            Cadastrar Cliente
+        </h2>
+      </div>
+
+    <div class="row d-flex align-items-center">
+        <div class="col-12 col-md-4">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Informe o CNPJ</mat-label>
+                <input
+                matInput
+                required
+                name="cnpj"
+                [(ngModel)]="cnpj"
+                #cnpjModel="ngModel">
+                <mat-error *ngIf="cnpjModel.invalid && cnpjModel.touched">
+                    Campo obrigatório
+                </mat-error>
+            </mat-form-field>
+        </div>
+        <div class="col-12 col-md-2">
+            <button
+            type="button"
+            mat-raised-button
+            class="btn-search w-100"
+            (click)="buscarDadosCliente()">
+            <mat-icon>search</mat-icon>
+            Buscar Dados
+            </button>
+        </div>
+    </div>
+
+
+        <!-- <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Nome</mat-label>
+            <input
+              matInput
+              required
+              name="nome"
+              #nome="ngModel"
+              [(ngModel)]="cadastro.nome">
+            <mat-error *ngIf="nome.invalid && nome.touched">
+              Campo obrigatório
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Descrição</mat-label>
+            <input
+              matInput
+              required
+              name="descricao"
+              #descricao="ngModel"
+              [(ngModel)]="cadastro.descricao">
+            <mat-error *ngIf="descricao.invalid && descricao.touched">
+              Campo obrigatório
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            mat-raised-button
+            class="btn-voltar"
+            (click)="exibirFiltros()">
+            <mat-icon>navigate_before</mat-icon>
+            Voltar
+          </button>
+          <button
+            type="submit"
+            mat-raised-button
+            class="btn-search"
+            (click)="salvar(formModulo)">
+            <mat-icon>save</mat-icon>
+            {{ modoEditar ? 'Atualizar' : 'Salvar' }}
+          </button>
+        </div> -->
+
+  
+    </div>
+  </form>
+
+    <!-- #endregion -->
+
+</div>

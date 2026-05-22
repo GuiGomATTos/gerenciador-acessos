@@ -8,9 +8,9 @@ import { BaseSistema, FiltroSistema } from '../types/sistema-type';
   providedIn: 'root'
 })
 export class SistemaService {
- API_URL = 'https://api.pro4ce.tec.br/configura';
+  API_URL = 'https://api.pro4ce.tec.br/configura';
   constructor(private http: HttpClient,
-    private queryBuilder: QueryBuilderComponent
+              private queryBuilder: QueryBuilderComponent
   ) { }
 
   buscarSistemas(filtro: FiltroSistema): Observable<BaseSistema[]> {
@@ -30,4 +30,12 @@ export class SistemaService {
   salvarSistema(dados: BaseSistema): Observable<any> {
     return this.http.post<void>(`${this.API_URL}/sistemas`, dados);   
   }
+
+  buscarVariosModulosAPartirDeIds(ids: number[]) {
+    return this.http.post<any>(
+      `${this.API_URL}/rpc/buscar_modulos_ids`,
+      { p_ids: ids }
+    );
+  }
+
 }

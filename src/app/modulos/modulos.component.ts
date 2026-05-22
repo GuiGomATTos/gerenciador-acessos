@@ -54,29 +54,29 @@ export class ModulosComponent implements OnInit {
     private alerta: AlertComponent
   ) {}
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.buscarModulos();
     this.buscarSistemas();
   }
 
-  atualizarPaginacao(): void {
+  atualizarPaginacao() {
     const inicio = (this.paginaAtual - 1) * this.itensPorPagina;
     const fim = inicio + this.itensPorPagina;
     this.dadosPaginados = this.dataSource.data.slice(inicio, fim);
   }
 
-  onPaginaChange(pagina: number): void {
+  onPaginaChange(pagina: number) {
     this.paginaAtual = pagina;
     this.atualizarPaginacao();
   }
 
-  buscarSistemas(): void {
+  buscarSistemas() {
     this.sistemaService.buscarSistemas({...DEFAULT_SISTEMA}).subscribe((sistemas: BaseSistema[]) => {
         this.sistemas = sistemas;
       });
   }
 
-  buscarModulos(): void {
+  buscarModulos() {
     this.moduloService.buscarModulos(this.filtro).subscribe((modulos: Modulo[]) => {
         this.dataSource.data = modulos;
         this.paginaAtual = 1;
@@ -84,11 +84,11 @@ export class ModulosComponent implements OnInit {
     });
   }
 
-  limparFiltros(): void {
+  limparFiltros() {
     this.filtro = this.getFiltroInicial();
   }
 
-  exibirFormularioCadastrarModulo(): void {
+  exibirFormularioCadastrarModulo() {
 
     this.mostrarFormulario = true;
     this.modoEditar = false;
@@ -100,7 +100,7 @@ export class ModulosComponent implements OnInit {
     this.fecharFormulario();
   }
 
-  editar(modulo: Modulo): void {
+  editar(modulo: Modulo) {
     this.mostrarFormulario = true;
     this.modoEditar = true;
     this.dadosEdicao = modulo;
@@ -113,11 +113,11 @@ export class ModulosComponent implements OnInit {
     };
   }
 
-  salvar(form: NgForm): void {
+  salvar(form: NgForm) {
     this.modoEditar? this.salvarEdicao(): this.salvarModulo(form);
   }
 
-  salvarModulo(form: NgForm): void {
+  salvarModulo(form: NgForm) {
 
     if (form.invalid) {
       Object.values(form.controls).forEach(control => {
@@ -153,7 +153,7 @@ export class ModulosComponent implements OnInit {
     });
   }
 
-  excluir(modulo: Modulo): void {
+  excluir(modulo: Modulo) {
     this.alerta.buttonYesAndNo('Deseja realmente excluir este módulo?').then((result) => {
         if (!result.isConfirmed) return;
         this.moduloService.excluirModulo(modulo.id).subscribe(() => {
@@ -163,11 +163,11 @@ export class ModulosComponent implements OnInit {
       });
   }
 
-  resetCadastro(): void {
+  resetCadastro() {
     this.cadastro = this.getCadastroInicial();
   }
 
-  fecharFormulario(): void {
+  fecharFormulario() {
 
     this.mostrarFormulario = false;
     this.modoEditar = false;

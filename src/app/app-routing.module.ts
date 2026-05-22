@@ -5,6 +5,9 @@ import { TelaGerencialComponent } from './tela-gerencial/tela-gerencial.componen
 import { AuthGuard } from './auth.guard';
 import { ModulosComponent } from './modulos/modulos.component';
 import { SistemaComponent } from './sistema/sistema.component';
+import { UsuarioComponent } from './usuario/usuario.component'; 
+import { AdminGuard } from './auth.guard.admin';
+import { ClientesComponent } from './clientes/clientes.component';
 
 const routes: Routes = [
    { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -12,7 +15,8 @@ const routes: Routes = [
    { path: 'login', component: LoginComponent },
    { path: 'modulos', component: ModulosComponent, canActivate: [AuthGuard] },
    { path: 'sistemas', component: SistemaComponent, canActivate: [AuthGuard] },
-
+   { path: 'usuarios', component: UsuarioComponent, canActivate: [AdminGuard] },
+   { path: 'clientes', component: ClientesComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

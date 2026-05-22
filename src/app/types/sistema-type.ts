@@ -10,7 +10,7 @@ export const DEFAULT_SISTEMA : BaseSistema = {
     descricao: ''
 }
 
-export interface CadastrarSistema extends BaseSistema {
+export type CadastrarSistema = Omit<BaseSistema, 'id'> & {
     id_sistema?: string;
 }
 
@@ -21,3 +21,4 @@ export interface Sistemas extends BaseSistema {
 }
 
 export interface FiltroSistema extends Partial<BaseSistema> {}
+
