@@ -31,7 +31,6 @@ export class SidebarComponent implements OnInit {
         this.isMobile = false;
       }
     });
-    console.log('usuario logado:', sessionStorage.getItem('usuario'));
     this.usuarioLogado = sessionStorage.getItem('usuario')
   }
   

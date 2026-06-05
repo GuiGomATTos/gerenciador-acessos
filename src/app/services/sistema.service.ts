@@ -31,7 +31,7 @@ export class SistemaService {
     return this.http.post<void>(`${this.API_URL}/sistemas`, dados);   
   }
 
-  buscarVariosModulosAPartirDeIds(ids: number[]) {
+  buscarVariosModulosAPartirDeIds(ids: string[]) {
     return this.http.post<any>(
       `${this.API_URL}/rpc/buscar_modulos_ids`,
       { p_ids: ids }

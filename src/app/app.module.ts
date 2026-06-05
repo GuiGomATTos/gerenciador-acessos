@@ -28,6 +28,10 @@ import { PermissaoComponent } from './permissao/permissao.component';
 import { MatSelectModule } from '@angular/material/select';
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 import { MatMultiSelectSearchComponent } from './mat-multi-select-search/mat-multi-select-search.component';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { CadastroContratoComponent } from './cadastro-contrato/cadastro-contrato.component';
+import { A11yModule } from "@angular/cdk/a11y";
 
 @NgModule({
   declarations: [
@@ -41,7 +45,9 @@ import { MatMultiSelectSearchComponent } from './mat-multi-select-search/mat-mul
     UsuarioComponent,
     ClientesComponent,
     PermissaoComponent,
-    MatMultiSelectSearchComponent
+    MatMultiSelectSearchComponent,
+    CadastroContratoComponent,
+    
   ],
   imports: [
     BrowserModule,
@@ -60,8 +66,11 @@ import { MatMultiSelectSearchComponent } from './mat-multi-select-search/mat-mul
     MatTableModule,
     MatSelectModule,
     ReactiveFormsModule,
-    NgxMatSelectSearchModule
-  ],
+    NgxMatSelectSearchModule,
+    MatCheckboxModule,
+    MatExpansionModule,
+    A11yModule
+],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
   ],

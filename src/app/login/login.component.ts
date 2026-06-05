@@ -22,16 +22,26 @@ export class LoginComponent implements OnInit {
     private router: Router
   ) { }
 
-  ngOnInit(): void {
+ngOnInit() {
+  const token = sessionStorage.getItem('token');
+  if (token) {
+    const tokenExp = sessionStorage.getItem('token_exp');
+    if (tokenExp && Number(tokenExp) > Date.now() / 1000) {
+      this.router.navigate(['/gerencial']);
+    } else {
+      sessionStorage.removeItem('token');
+      sessionStorage.removeItem('token_exp');
+      sessionStorage.removeItem('usuario');
+    }
   }
-
+} 
 
 onLogin() {
+
   this.loginService.login(this.login).subscribe((response: any) => {
   
       sessionStorage.setItem('token', response);
 
-      // decodifica para pegar expiração
       const decodedToken = this.decodeToken(response);
       if (decodedToken && decodedToken.exp) {
         sessionStorage.setItem('token_exp', decodedToken.exp.toString());

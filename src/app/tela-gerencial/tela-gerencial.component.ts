@@ -1,12 +1,17 @@
 import { Component, OnInit } from '@angular/core';
-import { DEFAULT_FILTRO_CLIENTES, FiltroClientes, Clientes, ClientesCadastro } from '../types/clientes-type';
-import { ReplaySubject, Subject, takeUntil} from 'rxjs';
-import { FormControl } from '@angular/forms';
+
+import {
+  DEFAULT_FILTRO_CLIENTES,
+  FiltroClientes,
+  ClienteContrato
+} from '../types/clientes-type';
+
+import {
+  DadosContratoSelecionado
+} from '../types/contratos-type';
+
 import { ContratosService } from '../services/contratos.service';
-import { ContratosSemVinculo, InformacoesContrato } from '../types/contratos-type';
-import { SistemaService } from '../services/sistema.service';
-import { BaseSistema, DEFAULT_SISTEMA, FiltroSistema } from '../types/sistema-type';
-import { BaseModulo, Modulo } from '../types/modulos-type';
+import { ClientesService } from '../services/clientes.service';
 
 @Component({
   selector: 'app-tela-gerencial',
@@ -15,180 +20,79 @@ import { BaseModulo, Modulo } from '../types/modulos-type';
 })
 export class TelaGerencialComponent implements OnInit {
 
-  filtro!: FiltroClientes;
-  mostrarFormulario = false;
+  filtro: FiltroClientes = { ...DEFAULT_FILTRO_CLIENTES };
+
   modoEditar = false;
-  dadosEdicao: Clientes | null = null;
-  contratosSemVinculo: ContratosSemVinculo[] =[];
-  filteredContratos: ReplaySubject<ContratosSemVinculo[]> = new ReplaySubject<ContratosSemVinculo[]>(1);
-  contratosFilterCtrl: FormControl = new FormControl();
-  contratosCtrl: FormControl = new FormControl();
-  dadosEmpresa: ClientesCadastro | null = null;
-  dadosContrato: InformacoesContrato | null = null;
+  abrirTelaCadastro = false;
 
-  filtroSistema: FiltroSistema = {...DEFAULT_SISTEMA};
-  sistema: BaseSistema[]= [];
-  filteredSistemas: ReplaySubject<BaseSistema[]> = new ReplaySubject<BaseSistema[]>(1);
-  sistemasFilterCtrl: FormControl = new FormControl();
-  sistemaCtrl: FormControl = new FormControl();
-  sistemaSelecionado: BaseSistema[] = [];
+  dadosEdicao: DadosContratoSelecionado | null = null;
 
-  modulos: Modulo[] = [];
-  filteredModulos: ReplaySubject<Modulo[]> = new ReplaySubject<Modulo[]>(1);
-  modulosFilterCtrl: FormControl = new FormControl();
-  modulosCtrl: FormControl = new FormControl();
-  modulosSelecionados: Modulo[]=[];
+  dadosClientes: ClienteContrato[] = [];
+  todosClientes: ClienteContrato[] = [];
 
-  podeSalvar:boolean = false;
-
-  protected _onDestroy = new Subject<void>();
+  contratosCnpj: DadosContratoSelecionado[] = [];
 
   constructor(
-    private contrato : ContratosService,
-    private sistemaService: SistemaService
-  ) { }
+    private contrato: ContratosService,
+    private cliente: ClientesService
+  ) {}
 
-ngOnInit(): void {
-  this.filtro = { ...DEFAULT_FILTRO_CLIENTES };
+  ngOnInit(): void {
+    this.carregarClientes();
+  }
 
-  this.contrato.buscarModulos().subscribe((dados: ContratosSemVinculo[]) => {
-    this.contratosSemVinculo = dados;
-    this.filteredContratos.next(this.contratosSemVinculo.slice());
-  });
-
-  this.contratosFilterCtrl.valueChanges
-    .pipe(takeUntil(this._onDestroy))
-    .subscribe(() => {
-      this.filterContratos();
+  carregarClientes(): void {
+    this.cliente.buscarClientes('').subscribe({
+      next: (data: ClienteContrato[]) => {
+        this.todosClientes = data;
+        this.dadosClientes = data;
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar clientes:', erro);
+      }
     });
-}
-
-
-  protected filterContratos() {
-    if (!this.contratosSemVinculo) {
-      return;
-    }
-    let search = this.contratosFilterCtrl.value;
-    if (!search) {
-      this.filteredContratos.next(this.contratosSemVinculo.slice());
-      return;
-    } else {
-      search = search.toLowerCase();
-    }
-    this.filteredContratos.next(
-      this.contratosSemVinculo.filter(c => c.nome_fantasia.toLowerCase().indexOf(search) > -1 || c.cnpj.toLowerCase().indexOf(search) > -1)
-    );
   }
 
-  
-  buscarInformacoesContrato(id:number) {
-    console.log('ID do contrato selecionado:', id);
-      this.contrato.buscarInformacoesContrato(id).subscribe((dados) => {
-        this.dadosContrato = dados.contrato;
-        this.dadosEmpresa = dados.empresa;
-        this.buscarSistemas();
-      });
+  pesquisarClientes(): void {
+    const documento = this.filtro.documento?.toLowerCase().trim() || '';
+
+    this.dadosClientes = this.todosClientes.filter(cliente => {
+      const documentoCliente = cliente.documento?.toLowerCase() || '';
+      const filtraDocumento = !documento || documentoCliente.includes(documento);
+
+      return filtraDocumento;
+    });
   }
 
-  buscarSistemas(){
-    this.sistemaService.buscarSistemas(this.filtroSistema).subscribe(  
-      (sistemas: BaseSistema[] = []) => {
-        this.sistema = sistemas;
-        this.filteredSistemas.next(this.sistema.slice());
-        this.sistemasFilterCtrl.valueChanges
-          .pipe(takeUntil(this._onDestroy))
-          .subscribe(() => {
-            this.filterSistemas();
-          });
-       
-          console.log(this.sistema)
-      }
-    );
-  }
-
-  filterSistemas(){
-    let search = this.sistemasFilterCtrl.value;
-    if (!search) {
-      this.filteredSistemas.next(this.sistema.slice());
-      return;
-    } else {
-      search = search.toLowerCase();
-    }
-    this.filteredSistemas.next(
-      this.sistema.filter(s => s.descricao.toLowerCase().indexOf(search) > -1 || s.nome.toLowerCase().indexOf(search) > -1)
-    );
-  }
-
-  salvar() {
-    console.log('Dados da empresa:', this.filtro);
-  }
-  
-  limparFiltros() {
+  limparFiltros(): void {
     this.filtro = { ...DEFAULT_FILTRO_CLIENTES };
+    this.dadosClientes = [...this.todosClientes];
   }
 
-  exibirFormularioConfigurarAcessos(status: boolean) {
-    this.mostrarFormulario = status;
-  }
+  abrirModoEditar(dados: ClienteContrato): void {
+    this.modoEditar = true;
 
-  onSistemaSelecionado(event:any){
-    const idsSelecionados = event.value;
-    this.sistemaSelecionado = idsSelecionados; 
-    console.log('IDs selecionados:', idsSelecionados);
-    this.sistemaService.buscarVariosModulosAPartirDeIds(idsSelecionados).subscribe((modulosDisponiveis:Modulo[])=>{
-      this.modulos = modulosDisponiveis;
-      this.filteredModulos.next(this.modulos.slice());
-      this.modulosFilterCtrl.valueChanges
-        .pipe(takeUntil(this._onDestroy))
-        .subscribe(() => {
-          this.filterModulos();
-        });
-       
-    })
-
-  }
-
-  filterModulos(){
-    let search = this.modulosFilterCtrl.value;
-    if (!search) {
-      this.filteredModulos.next(this.modulos.slice());
-      return;
-    } else {
-      search = search.toLowerCase();
-    }
-    this.filteredModulos.next(
-      this.modulos.filter(m => m.descricao.toLowerCase().indexOf(search) > -1 || m.nome.toLowerCase().indexOf(search) > -1)
-    );
-  }
-
-  onModulosSelecionado(event:any){
-    this.modulosSelecionados = event.value
-    if(event.value > 0){
-      this.podeSalvar = true
-    }
-  }
-
-  salvarDadosContrato(){
-    console.log('cr',this.dadosEmpresa);
-    console.log('si',this.modulosSelecionados);
-    let json = {
-      sistema: {
-        id: this.sistemaSelecionado,
-        id_contrato: this.dadosContrato?.id
+    this.contrato.buscarDadosContratosCnpj(dados.documento).subscribe({
+      next: (data: DadosContratoSelecionado[]) => {
+        this.contratosCnpj = data;
       },
-      modulos: {
-        id:this.modulosSelecionados,
-        id_contrato: this.dadosContrato?.id
-      },
-      cliente: {
-        codigo: this.dadosEmpresa?.codigo,
-        numero_contrato: this.dadosContrato?.id,
+      error: (erro) => {
+        console.error('Erro ao buscar contratos do CNPJ:', erro);
       }
-    }
-
-    console.log(json)
-
+    });
   }
 
-}
+  editarContrato(c: DadosContratoSelecionado): void {
+    this.dadosEdicao = c;
+    this.abrirTelaCadastro = true;
+  }
 
+  sairModoSelecaoContrato(): void {
+    this.modoEditar = false;
+    this.contratosCnpj = [];
+  }
+
+  redirecionarCadastro(): void {
+    window.location.href = '/cadastro-acessos';
+  }
+}

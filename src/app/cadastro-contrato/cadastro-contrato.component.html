@@ -1,0 +1,214 @@
+<div class="container-fluid p-3">
+    
+  <div class="card p-3 shadow-sm rounded-4 border-0">
+    <div class="d-flex align-items-center mb-3">
+      <mat-icon class="cor-filtro">
+        {{ modoEditar ? 'edit' : 'add_to_queue' }}
+      </mat-icon>
+
+      <h2 class="ms-2 mb-0 titulo">
+        {{ modoEditar ? 'Editar Contrato' : 'Cadastrar Contrato' }}
+      </h2>
+    </div>
+
+    <div class="row" *ngIf="!modoEditar">
+      <div class="col-md-5">
+        <mat-form-field class="w-100">
+          <mat-select [formControl]="contratosCtrl" placeholder="Pesquise o nome da empresa">
+            <mat-option>
+              <ngx-mat-select-search [formControl]="contratosFilterCtrl"></ngx-mat-select-search>
+            </mat-option>
+
+            <mat-option *ngFor="let c of filteredContratos | async" [value]="c.id">
+              {{c.cnpj}} - {{c.nome_fantasia}} | Nº Contrato {{c.id}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    
+      <div class="col-md-5">
+        <button
+          mat-raised-button
+          class="btn-search"
+          (click)="buscarInformacoesContrato(contratosCtrl.value)">
+          <mat-icon>search</mat-icon>
+          Buscar Informações
+        </button>
+      </div>
+    </div>
+
+    <div class="row" *ngIf="modoEditar && contratoEdicao">
+      <div class="col-md-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Cliente</mat-label>
+          <input matInput [value]="contratoEdicao.cliente" disabled>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Nº Contrato</mat-label>
+          <input matInput [value]="contratoEdicao.contrato" disabled>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Data início</mat-label>
+          <input matInput [value]="contratoEdicao.data_inicio | date:'dd/MM/yyyy'" disabled>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" *ngIf="!modoEditar && dadosEmpresa">
+    <div class="d-flex align-items-center mb-3">
+      <mat-icon class="cor-filtro">supervisor_account</mat-icon>
+      <h2 class="ms-2 mb-0 titulo">
+        Dados do cliente
+      </h2>
+    </div>
+  
+    <div class="row">
+      <div class="col-md-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>CNPJ</mat-label>
+          <input matInput [value]="dadosEmpresa?.codigo" name="codigo" disabled>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Razão social</mat-label>
+          <input matInput [value]="dadosEmpresa?.razao_social" name="razao_social" disabled>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Nome representante</mat-label>
+          <input matInput [value]="dadosEmpresa?.nome" name="nome_representante" disabled>
+        </mat-form-field>
+      </div>   
+    </div>             
+  </div>
+
+  <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" *ngIf="!modoEditar && dadosEmpresa">
+    <div class="d-flex align-items-center mb-3">
+      <mat-icon class="cor-filtro">toll</mat-icon>
+      <h2 class="ms-2 mb-0 titulo">
+        Dados do contrato
+      </h2>
+    </div>
+  
+    <div class="row">
+      <div class="col-md-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>ID documento</mat-label>
+          <input matInput [value]="dadosContrato?.id_documento" name="id_documento" disabled>
+        </mat-form-field>
+      </div>   
+
+      <div class="col-md-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>ID pasta cofre</mat-label>
+          <input matInput [value]="dadosContrato?.id_pasta_cofre" name="id_pasta_cofre" disabled>
+        </mat-form-field>
+      </div>  
+
+      <div class="col-md-4">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>ID contrato</mat-label>
+          <input matInput [value]="dadosContrato?.id" name="id" disabled>
+        </mat-form-field>
+      </div>  
+    </div>     
+  </div>
+
+  <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" *ngIf="dadosEmpresa || modoEditar">
+    <div class="d-flex align-items-center mb-3">
+      <mat-icon class="cor-filtro">computer</mat-icon>
+      <h2 class="ms-2 mb-0 titulo">
+        Selecione as configurações do Sistema
+      </h2>
+    </div>
+
+    <mat-accordion>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-description>
+            {{ sistemasSelecionados.length }} selecionado(s)
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="lista-sistemas">
+          <mat-checkbox
+            class="mb-2"
+            *ngFor="let s of sistema"
+            color="primary"
+            [checked]="s.id ? isSistemaSelecionado(s.id) : false"
+            (change)="s.id && toggleSistema(s.id, $event.checked)">
+            {{ s.id }} - {{ s.nome }}
+          </mat-checkbox>
+        </div>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+
+  <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" *ngIf="modulos.length > 0"> 
+    <div class="d-flex align-items-center mb-3">
+      <mat-icon class="cor-filtro">view_week</mat-icon>
+      <h2 class="ms-2 mb-0 titulo">
+        Selecione os módulos
+      </h2>
+    </div>
+
+    <mat-accordion multi>
+      <mat-expansion-panel *ngFor="let s of getSistemasSelecionadosObjetos()" class="mt-2">
+
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            Sistema: {{ s.id }} - {{ s.nome }}
+          </mat-panel-title>
+
+          <mat-panel-description>
+            {{ getModulosSelecionadosPorSistema(s.id!) }}
+            {{ getModulosSelecionadosPorSistema(s.id!) === 1 ? 'selecionado' : 'selecionados' }}
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="lista-sistemas">
+          <mat-checkbox
+            class="mb-2"
+            *ngFor="let m of getModulosPorSistema(s.id!)"
+            color="primary"
+            [checked]="isModuloSelecionado(m.id)"
+            (change)="toggleModulo(m.id, $event.checked)">
+            {{ m.id }} - {{ m.nome }}
+          </mat-checkbox>
+        </div>
+
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+
+  <div class="d-flex justify-content-end gap-3 mt-3">
+    <button
+      mat-raised-button
+      class="btn-voltar"
+      (click)="voltarTelaGerencial()">
+      <mat-icon>navigate_before</mat-icon>
+      Voltar
+    </button>
+
+    <button
+      *ngIf="podeSalvar"
+      mat-raised-button
+      class="btn-cadastrar"
+      (click)="salvarDadosContrato()">
+      <mat-icon>save</mat-icon>
+      {{ modoEditar ? 'Editar Acessos' : 'Cadastrar Acessos' }}
+    </button>
+  </div>
+
+</div>

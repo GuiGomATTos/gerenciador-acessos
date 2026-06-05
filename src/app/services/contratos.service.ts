@@ -20,8 +20,21 @@ export class ContratosService {
   }
 
   buscarInformacoesContrato(id: number): Observable<any> {
-    return this.http.post<any>(`${this.API_URL}/rpc/buscar_contrato`, { p_id: id });
+    return this.http.post<any>(`${this.API_URL}/rpc/buscar_contrato_remoto`, { p_id: id });
   }
 
+  salvarDadosContratos(dados: any, idContrato: number | undefined){
+    return this.http.post<any>(`${this.API_URL}/rpc/salvar_contrato`, {p_idcontrato: idContrato, p_dados: dados})
+  }
+
+
+  buscarDadosContratosCnpj(cnpj:string){
+     return this.http.post<any>(`${this.API_URL}/rpc/buscar_informacoes_contratos`, {p_cnpj: cnpj})
+  } 
+
+
+  editarDadosContrato(dados: any, idContrato: number) {
+  return this.http.post(`${this.API_URL}/rpc/editar_contrato`,{p_idcontrato: idContrato, p_dados: dados});
+}
 
 }

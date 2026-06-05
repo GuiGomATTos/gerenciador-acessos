@@ -15,10 +15,8 @@ export class AuthGuard implements CanActivate {
   if (token && exp) {
     const now = Math.floor(Date.now() / 1000);
     if (now < +exp) {
-      console.log('Token válido, acesso permitido');
       return true; 
     } else {
-      console.log('Token expirado, redirecionando para login');
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('token_exp');
       this.router.navigate(['/login']);
@@ -26,7 +24,6 @@ export class AuthGuard implements CanActivate {
     }
   }
 
-  console.log('Nenhum token encontrado, redirecionando para login');
   this.router.navigate(['/login']);
   return false;
 }

@@ -23,7 +23,6 @@ export class QueryBuilderComponent {
         return `${campo}=ilike.*${valor}*`;
       })
       .join('&');
-    console.log('Query gerada:', params);
     return params ? `?${params}` : '';
   }
 }

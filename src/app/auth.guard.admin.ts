@@ -16,7 +16,6 @@ export class AdminGuard implements CanActivate {
     if (token && exp && usuario === 'admin') {
       const now = Math.floor(Date.now() / 1000);
       if (now < +exp) {
-        console.log('Admin autenticado, acesso permitido');
         return true;
       }
     }

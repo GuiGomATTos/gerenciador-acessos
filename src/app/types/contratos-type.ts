@@ -4,7 +4,6 @@ export interface ContratosSemVinculo {
     nome_fantasia: string
 }
 
-
 export interface InformacoesContrato {
     cnpj_contratada : string,
     cnpj_contratante: string, 
@@ -18,4 +17,17 @@ export interface InformacoesContrato {
     id_pasta_cofre:string,
     nome_fantasia_contratante:string
     nome_representante: string
+}
+
+export interface DadosContratoSelecionado {
+    cliente: string,
+    contrato: number,
+    data_inicio: Date,
+    id:number,
+    modulos: {
+        modulo:string
+    }[],
+    sistemas: {
+        nome: string
+    }[]
 }

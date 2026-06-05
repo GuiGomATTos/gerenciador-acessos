@@ -36,3 +36,12 @@ export interface FiltroClientes extends Partial<BaseClientes> {};
 export interface Clientes extends BaseClientes {
   cnpj: string;
 };
+
+
+export interface ClienteContrato {
+  codigo: string,
+  documento: string,
+  nome_fantasia:string
+}
+
+
