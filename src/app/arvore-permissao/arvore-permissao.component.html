@@ -1,0 +1,107 @@
+<div class="arvore-permissao mt-3">
+  <ng-container *ngFor="let permissao of permissoes">
+
+    <ng-container
+      *ngTemplateOutlet="permissaoTemplate; context: { $implicit: permissao, nivel: 0 }">
+    </ng-container>
+
+  </ng-container>
+</div>
+
+<ng-template #permissaoTemplate let-permissao let-nivel="nivel">
+
+  <div class="item-permissao" [style.margin-left.px]="nivel * 30">
+
+    <mat-checkbox
+      *ngIf="mostrarCheckbox"
+      class="me-2"
+      [checked]="isSelecionada(permissao)"
+      (change)="selecionarPermissao(permissao, $event.checked)">
+    </mat-checkbox>
+
+    <button
+      type="button"
+      class="btn-seta"
+      (click)="toggleAbrir(permissao)">
+
+      <mat-icon *ngIf="permissao.filhos?.length">
+        {{ permissao.aberto ? 'expand_more' : 'chevron_right' }}
+      </mat-icon>
+
+      <span *ngIf="!permissao.filhos?.length" class="espaco-seta"></span>
+
+    </button>
+
+    <span class="nome-permissao">
+      {{ permissao.nome }}
+    </span>
+
+    <span class="descricao-permissao">
+      Sistema: {{ permissao.id_sistema }} Desc: {{ permissao.descricao }}
+    </span>
+
+    <button
+      *ngIf="mostrarBotaoAdd"
+      mat-icon-button
+      color="primary"
+      type="button"
+      matTooltip="Cadastrar permissão filha"
+      (click)="abrirInputFilho(permissao)">
+      <mat-icon>add_circle</mat-icon>
+    </button>
+
+  </div>
+
+  <div
+    class="cadastro-filho"
+    *ngIf="mostrarBotaoAdd && permissao.cadastrandoFilho"
+    [style.margin-left.px]="(nivel + 1) * 30">
+
+    <mat-form-field appearance="outline" class="campo-filho">
+      <mat-label>Nome da permissão filha</mat-label>
+
+      <input
+        matInput
+        [(ngModel)]="permissao.novoNome"
+        name="novoNome{{ permissao.id }}">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo-filho">
+      <mat-label>Descrição</mat-label>
+
+      <input
+        matInput
+        [(ngModel)]="permissao.novaDescricao"
+        name="novaDescricao{{ permissao.id }}">
+    </mat-form-field>
+
+    <button
+      mat-raised-button
+      color="primary"
+      type="button"
+      (click)="salvarFilho(permissao)">
+      <mat-icon>save</mat-icon>
+      Salvar
+    </button>
+
+    <button
+      mat-stroked-button
+      color="warn"
+      type="button"
+      (click)="cancelarCadastroFilho(permissao)">
+      Cancelar
+    </button>
+
+  </div>
+
+  <div *ngIf="permissao.aberto">
+    <ng-container *ngFor="let filho of permissao.filhos">
+
+      <ng-container
+        *ngTemplateOutlet="permissaoTemplate; context: { $implicit: filho, nivel: nivel + 1 }">
+      </ng-container>
+
+    </ng-container>
+  </div>
+
+</ng-template>

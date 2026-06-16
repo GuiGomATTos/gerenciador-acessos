@@ -1,0 +1,81 @@
+.arvore-header {
+  margin-bottom: 16px;
+}
+
+.arvore-permissao {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.item-permissao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: 0.2s;
+}
+
+.item-permissao:hover {
+  background: #f5f7fb;
+}
+
+.btn-seta {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-seta mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+  color: #334155;
+}
+
+.espaco-seta {
+  width: 22px;
+  display: inline-block;
+}
+
+.nome-permissao {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  min-width: 180px;
+}
+
+.descricao-permissao {
+  font-size: 13px;
+  color: #64748b;
+  flex: 1;
+}
+
+.acoes-permissao {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transition: 0.2s;
+}
+
+.item-permissao:hover .acoes-permissao {
+  opacity: 1;
+}
+
+.btn-add {
+  color: #2563eb;
+}
+
+.btn-edit {
+  color: #ec4899;
+}

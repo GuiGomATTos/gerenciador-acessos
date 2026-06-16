@@ -60,7 +60,7 @@
               [class.entry-collapsed]="isCollapsed"
             >
               <mat-icon>
-                view_week
+                widgets
               </mat-icon>
               <span *ngIf="!isCollapsed">
                 Módulos
@@ -103,6 +103,19 @@
               </mat-icon>
               <span *ngIf="!isCollapsed">
                 Usuários
+              </span>
+            </div>
+          </a>
+
+          <a mat-list-item routerLink="/vinculos" *ngIf="usuarioLogado === 'admin'">
+            <div class="entry"
+              [class.entry-collapsed]="isCollapsed"
+            >
+              <mat-icon>
+                share
+              </mat-icon>
+              <span *ngIf="!isCollapsed">
+                Vínculos Permissões
               </span>
             </div>
           </a>

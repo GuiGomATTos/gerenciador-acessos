@@ -13,3 +13,9 @@ export interface CadastroModulo extends BaseModulo {
 }
 
 export interface FiltroModulos extends Partial<Modulo> {}
+
+export const DEFAULT_MODULO: BaseModulo = {
+  descricao:'',
+  nome: '',
+  id_sistema: ''
+}

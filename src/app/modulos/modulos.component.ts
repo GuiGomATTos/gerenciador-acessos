@@ -192,5 +192,5 @@ export class ModulosComponent implements OnInit {
       descricao: ''
     };
   }
-  
+
 }

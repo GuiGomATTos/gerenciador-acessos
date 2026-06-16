@@ -1,0 +1,255 @@
+<ng-container *ngIf="!modoVinculo">
+
+  <div class="modal-backdrop-custom" *ngIf="modalAberto">
+    <div class="modal-card shadow-lg">
+
+      <div class="text-center mb-4">
+        <mat-icon class="modal-icon">share</mat-icon>
+        <h2 class="titulo-modal">Selecione o vínculo</h2>
+        <p class="texto-modal">
+          Escolha se deseja vincular permissões por sistema ou por módulo.
+        </p>
+      </div>
+
+      <div class="d-grid gap-3">
+        <button mat-raised-button color="primary" type="button" (click)="selecionarTipo('sistema')">
+          <mat-icon>desktop_windows</mat-icon>
+          Sistema
+        </button>
+
+        <button mat-raised-button class="amarelo" type="button" (click)="selecionarTipo('modulo')">
+          <mat-icon>widgets</mat-icon>
+          Módulo
+        </button>
+
+        <button mat-stroked-button class="btn-voltar w-50" type="button" (click)="voltarTelaPrincipal()">
+          <mat-icon>arrow_back</mat-icon>
+          Voltar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="container-fluid p-3" *ngIf="!modalAberto">
+    <form>
+
+      <div class="card p-3 shadow-sm rounded-4 border-0">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+          <div class="d-flex align-items-center">
+            <mat-icon class="cor-filtro">share</mat-icon>
+            <h2 class="ms-2 mb-0 titulo">Vínculos Permissões</h2>
+          </div>
+
+          <div>
+            <span class="fw-bold me-3">{{ tipoSelecionado | uppercase }}</span>
+
+            <button
+              mat-stroked-button
+              color="primary"
+              type="button"
+              (click)="abrirModalNovamente()">
+              <mat-icon>restart_alt</mat-icon>
+              Alterar Tipo
+            </button>
+          </div>
+
+        </div>
+
+        <div class="row" *ngIf="tipoSelecionado === 'modulo'">
+          <div class="col-md-4">
+
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Selecione o módulo</mat-label>
+
+              <mat-select
+                name="id_modulo"
+                [(ngModel)]="idModuloSelecionado"
+                (selectionChange)="aoSelecionarModulo()">
+
+                <mat-option>
+                  <ngx-mat-select-search
+                    [formControl]="moduloFiltroCtrl"
+                    placeholderLabel="Buscar módulo..."
+                    noEntriesFoundLabel="Nenhum módulo encontrado">
+                  </ngx-mat-select-search>
+                </mat-option>
+
+                <mat-option
+                  *ngFor="let modulo of modulosFiltrados"
+                  [value]="modulo.id"
+                  
+                  >
+                  {{ modulo.nome }}
+                </mat-option>
+
+              </mat-select>
+            </mat-form-field>
+
+          </div>
+        </div>
+
+      </div>
+
+      <div class="row mt-3" *ngIf="tipoSelecionado === 'modulo' && idModuloSelecionado">
+        <div class="col-12">
+
+          <app-arvore-permissao
+            [permissoesBanco]="permissoes"
+            [mostrarCheckbox]="true"
+            [mostrarBotaoAdd]="false"
+            [selectedPermissionIds]="permissoesSelecionadasIds"
+            (selecionadasEvent)="receberPermissoesSelecionadas($event)">
+          </app-arvore-permissao>
+
+        </div>
+      </div>
+
+    </form>
+
+    <div
+      class="text-end mt-3 mb-3"
+      *ngIf="tipoSelecionado === 'modulo' && idModuloSelecionado && permissoesSelecionadas.length > 0 && selecoesModificadas">
+
+      <button
+        mat-raised-button
+        class="btn-cadastrar"
+        type="button"
+        (click)="salvarPermissaoModulo()">
+        <mat-icon>save</mat-icon>
+        Salvar permissão ao módulo
+      </button>
+
+    </div>
+
+    <div class="text-end mt-3 mb-3" *ngIf="tipoSelecionado === 'sistema'">
+      <button
+        mat-raised-button
+        class="btn-cadastrar"
+        type="button"
+        (click)="redirecionaPermissao()">
+        <mat-icon>add</mat-icon>
+        Vincular Permissão
+      </button>
+    </div>
+
+  </div>
+
+</ng-container>
+
+<ng-container *ngIf="modoVinculo">
+
+  <ng-container *ngIf="tipoSelecionado === 'sistema'">
+
+    <div class="container-fluid p-3">
+      <form>
+
+        <div class="card p-3 shadow-sm rounded-4 border-0">
+
+          <div class="d-flex align-items-center mb-3">
+            <mat-icon class="cor-filtro">share</mat-icon>
+            <h2 class="ms-2 mb-0 titulo">Vincular uma permissão a um sistema</h2>
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-4">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Selecione o sistema</mat-label>
+
+                <mat-select
+                  name="id_sistema"
+                  [(ngModel)]="dadosSistemaPermissao.id_sistema">
+
+                  <mat-option
+                    *ngFor="let sistema of sistemas"
+                    [value]="sistema.id">
+                    {{ sistema.nome }}
+                  </mat-option>
+
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-4">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Nome</mat-label>
+
+                <input
+                  matInput
+                  name="nome"
+                  placeholder="Digite o nome"
+                  [(ngModel)]="dadosSistemaPermissao.nome">
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-4">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Descrição</mat-label>
+
+                <input
+                  matInput
+                  name="descricao"
+                  placeholder="Digite a descrição"
+                  [(ngModel)]="dadosSistemaPermissao.descricao">
+              </mat-form-field>
+            </div>
+
+          </div>
+
+          <div class="row mt-3">
+            <div class="col-12 d-flex justify-content-end gap-2">
+
+              <button
+                mat-stroked-button
+                color="primary"
+                type="button"
+                (click)="openArvorePermissao()">
+                <mat-icon>account_tree</mat-icon>
+                Vincular permissão existente
+              </button>
+
+              <button
+                mat-raised-button
+                type="button"
+                class="btn-cadastrar"
+                (click)="salvarPermissao()">
+                <mat-icon>save</mat-icon>
+                Salvar permissão
+              </button>
+
+              <button
+                mat-stroked-button
+                color="warn"
+                type="button"
+                (click)="voltarLista()">
+                <mat-icon>arrow_back</mat-icon>
+                Voltar
+              </button>
+
+            </div>
+          </div>
+
+          <div class="row mt-3" *ngIf="abrirArvorePermissao">
+            <div class="col-12">
+
+              <app-arvore-permissao
+                [permissoesBanco]="permissoes"
+                [mostrarCheckbox]="false"
+                [mostrarBotaoAdd]="true"
+                (cadastrarFilhoEvent)="abrirCadastroPermissao($event)">
+              </app-arvore-permissao>
+
+            </div>
+          </div>
+
+        </div>
+
+      </form>
+    </div>
+
+  </ng-container>
+
+</ng-container>

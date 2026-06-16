@@ -1,1 +1,110 @@
-<p>permissao works!</p>
+<div class="container-fluid p-3">
+    <ng-container *ngIf="!modoCadastro">
+        <div class="permissao-topo">
+            <form (ngSubmit)="pesquisarPermissoes()">
+                <div class="card p-3 shadow-sm rounded-4 border-0">
+                    <div class="d-flex align-items-center mb-3">
+                        <mat-icon class="cor-filtro">lock</mat-icon>
+                        <h2 class="ms-2 mb-0 titulo">Permissões</h2>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Nome</mat-label>
+                                <input
+                                matInput
+                                placeholder="Digite o nome da permissão"
+                                [(ngModel)]="nome"
+                                name="nome"
+                                >
+                            </mat-form-field>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end gap-2">
+                            <button
+                                type="button"
+                                mat-stroked-button
+                                class="btn-clear"
+                                (click)="limparFiltros()"
+                                >
+                                <mat-icon>clear</mat-icon>
+                                Limpar
+                            </button> 
+                            <button
+                                type="submit"
+                                mat-raised-button
+                                class="btn-search">
+                                <mat-icon>search</mat-icon>
+                                Pesquisar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="text-end mt-3 mb-3">
+            <button
+                mat-raised-button
+                class="btn-cadastrar"
+                type="button"
+                (click)="redirecionarCadastro()">
+                <mat-icon>add</mat-icon>
+                Cadastrar Permissão
+            </button>
+        </div>
+        
+        <!-- #region TABELA -->
+            <div class="card shadow-sm rounded-4 border-0 p-3 mt-3">
+                <div class="row tabela-header">
+                    <div class="col-6 text-center">Código</div>
+                    <div class="col-6 text-center">Nome </div>
+                </div>
+
+                <div class="row tabela-linha align-items-center" *ngFor="let p of permissoes">
+                    <div class="col-6 text-center">
+                        <span class="titulo-mobile">CNPJ:</span>
+                        {{ p.id }}
+                    </div>
+                    <div class="col-6 text-center">
+                        <span class="titulo-mobile">Nome:</span>
+                        {{ p.nome }}
+                    </div>
+                </div>
+            </div>
+        <!-- #endregion -->
+    </ng-container>
+
+    <div *ngIf="modoCadastro">
+        <form (ngSubmit)="adicionarPermissao()">
+            <div class="card p-3 shadow-sm rounded-4 border-0">
+                <div class="d-flex align-items-center mb-3">
+                    <mat-icon class="cor-filtro">device_hub</mat-icon>
+                    <h2 class="ms-2 mb-0 titulo">Cadastrar Permissão</h2>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Nome</mat-label>
+                            <input
+                            matInput
+                            placeholder="Digite o nome da permissão"
+                            [(ngModel)]="nome"
+                            name="nome"
+                            >
+                        </mat-form-field>
+                    </div>
+                    <div class="col-12 d-flex justify-content-end gap-2">
+                        <button
+                            type="submit"
+                            mat-raised-button
+                            class="btn-search">
+                            <mat-icon>save</mat-icon>
+                            Salvar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>

@@ -10,6 +10,8 @@ import { AdminGuard } from './auth.guard.admin';
 import { ClientesComponent } from './clientes/clientes.component';
 import { CadastroContratoComponent } from './cadastro-contrato/cadastro-contrato.component';
 import { PermissaoComponent } from './permissao/permissao.component';
+import { VinculosComponent } from './vinculos/vinculos.component';
+
 
 const routes: Routes = [
    { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -20,7 +22,8 @@ const routes: Routes = [
    { path: 'usuarios', component: UsuarioComponent, canActivate: [AdminGuard] },
    { path: 'clientes', component: ClientesComponent, canActivate: [AuthGuard] },
    { path: 'cadastro-acessos', component: CadastroContratoComponent, canActivate: [AuthGuard] },
-   { path: 'permissao', component: PermissaoComponent, canActivate: [AuthGuard] }
+   { path: 'permissao', component: PermissaoComponent, canActivate: [AuthGuard] },
+   { path: 'vinculos', component: VinculosComponent, canActivate: [AdminGuard] }
   ];
 
 @NgModule({
