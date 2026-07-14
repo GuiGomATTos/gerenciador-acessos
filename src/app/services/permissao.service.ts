@@ -35,6 +35,7 @@ export class PermissaoService {
   }
 
   /**
+   * 
    * Cria uma nova permissão geral.
    */
   adicionarPermissaoGeral(nome: string): Observable<any> {
