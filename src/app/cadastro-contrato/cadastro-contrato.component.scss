@@ -1,0 +1,24 @@
+.lista-sistemas-check,
+.lista-modulos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 12px;
+}
+
+.sistema-checkbox,
+.modulo-checkbox {
+  min-width: 220px;
+  margin: 0;
+}
+
+.sistema-checkbox ::ng-deep .mat-checkbox-layout,
+.modulo-checkbox ::ng-deep .mat-checkbox-layout {
+  white-space: normal;
+}
+
+.sistema-checkbox ::ng-deep .mat-checkbox-label,
+.modulo-checkbox ::ng-deep .mat-checkbox-label {
+  white-space: normal;
+  line-height: 1.4;
+}

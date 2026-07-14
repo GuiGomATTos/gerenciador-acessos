@@ -26,7 +26,6 @@ export class PermissaoComponent implements OnInit {
   buscarPermissao() {
     this.permissaoService.buscarPermissaoGeral('').subscribe({
       next: (dados: any[]) => {
-        console.log('permissões:', dados);
         this.permissoes = dados;
       },
       error: (erro) => {

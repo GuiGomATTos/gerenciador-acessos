@@ -1,0 +1,117 @@
+<div class="container-fluid p-3">
+
+    <div class="card p-3 shadow-sm rounded-4 border-0">
+
+      <div class="d-flex align-items-center mb-3">
+        <mat-icon class="cor-filtro">filter_alt</mat-icon>
+        <h2 class="ms-2 mb-0 titulo">Filtrar Clientes</h2>
+      </div>
+
+      <div class="row">
+
+         <div class="col-md-4">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Id</mat-label>
+                <input
+                    matInput
+                    name="id"
+                    placeholder="Digite a id da configuração"
+                    [(ngModel)]="filtro.id">
+            </mat-form-field>
+        </div>
+        <div class="col-md-4">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Usuário</mat-label>
+                <input
+                    matInput
+                    name="usuario"
+                    placeholder="Digite o usuário"
+                    [(ngModel)]="filtro.usuario">
+            </mat-form-field>
+        </div>
+        <div class="col-md-4">
+            <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Cód. contrato</mat-label>
+                <input
+                    matInput
+                    name="contrato"
+                    placeholder="Digite o código do contrato"
+                    [(ngModel)]="filtro.contrato">
+            </mat-form-field>
+        </div>
+
+      </div>
+        <div class="row">
+                <div class="col-md-12 text-end mt-3">
+                    <button
+                        mat-raised-button
+                        class="btn-search"
+                        (click)="buscarConfiguracoes()">
+                        <mat-icon>search</mat-icon>
+                        Buscar configurações
+                    </button>
+                </div>
+            </div> 
+    
+    </div>
+
+    <div class="text-end mt-3 mb-3">
+        <button
+        mat-raised-button
+        class="btn-cadastrar"
+        (click)="abrirFormulario()"
+        >
+        <mat-icon>add</mat-icon>
+        Configurar um novo cliente
+        </button>                                              
+    </div>
+
+
+      <!-- #region TABELA -->
+  <div class="card shadow-sm rounded-4 border-0 p-3 mt-3">
+    <div class="row tabela-header">
+      <div class="col-1 text-center">Código</div>
+      <div class="col-3">Usuário</div>
+      <div class="col-1 text-center">Porta</div>
+      <div class="col-3">Prefixo url</div>
+      <div class="col-1 text-center">Contrato</div>
+      <div class="col-1 text-center">Status</div>
+      <div class="col-2 text-center">Ações</div>
+    </div>
+
+    <div class="row tabela-linha align-items-center" *ngFor="let dadosConfiguracao of dadosPaginados">
+      <div class="col-1 text-center"><span class="titulo-mobile">Código:</span>{{ dadosConfiguracao.id }}</div>
+      <div class="col-3"><span class="titulo-mobile">Usuário:</span> {{ dadosConfiguracao.usuario }}</div>
+      <div class="col-1 text-center"><span class="titulo-mobile">Porta:</span> {{ dadosConfiguracao.porta }}</div>
+      <div class="col-3"><span class="titulo-mobile">Prefixo url:</span> {{ dadosConfiguracao.prefixo_url }}</div>
+      <div class="col-1 text-center"><span class="titulo-mobile">Contrato:</span> {{ dadosConfiguracao.contrato }}</div>
+      <div class="col-1 text-center"> 
+        <span class="titulo-mobile">Status:</span>
+        <mat-icon [ngClass]="dadosConfiguracao.ativo ? 'status-ativo' : 'status-inativo'">{{ dadosConfiguracao.ativo ? 'check_circle' : 'cancel' }}</mat-icon>
+      </div>
+      <div class="col-2">
+        <div class="d-flex justify-content-center gap-2">
+          <button
+            mat-mini-fab
+            color="primary"
+            (click)="abrirFormulario(dadosConfiguracao.contrato)">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <app-paginator
+      [paginaAtual]="paginaAtual"
+      [totalItens]="dataSource.data.length"
+      [itensPorPagina]="itensPorPagina"
+      (paginaChange)="onPaginaChange($event)">
+    </app-paginator>
+    
+  </div>
+
+  <!-- #endregion -->
+
+
+
+</div>

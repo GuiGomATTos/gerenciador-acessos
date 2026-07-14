@@ -55,12 +55,16 @@ export class TelaGerencialComponent implements OnInit {
 
   pesquisarClientes(): void {
     const documento = this.filtro.documento?.toLowerCase().trim() || '';
+    const nomeFantasia = this.filtro.nomeFantasia?.toLowerCase().trim() || '';
 
     this.dadosClientes = this.todosClientes.filter(cliente => {
       const documentoCliente = cliente.documento?.toLowerCase() || '';
-      const filtraDocumento = !documento || documentoCliente.includes(documento);
+      const nomeCliente = cliente.nome_fantasia?.toLowerCase() || '';
 
-      return filtraDocumento;
+      const filtraDocumento = !documento || documentoCliente.includes(documento);
+      const filtraNome = !nomeFantasia || nomeCliente.includes(nomeFantasia);
+
+      return filtraDocumento && filtraNome;
     });
   }
 
@@ -79,6 +83,24 @@ export class TelaGerencialComponent implements OnInit {
       error: (erro) => {
         console.error('Erro ao buscar contratos do CNPJ:', erro);
       }
+    });
+  }
+
+  getModulosPorSistema(
+    contrato: DadosContratoSelecionado,
+    sistema: any
+  ): any[] {
+    if (!contrato?.modulos || !sistema) {
+      return [];
+    }
+
+    return contrato.modulos.filter((modulo: any) => {
+      return (
+        modulo.id_sistema === sistema.id ||
+        modulo.idSistema === sistema.id ||
+        modulo.sistema_id === sistema.id ||
+        modulo.id_sistema === sistema.id_sistema
+      );
     });
   }
 

@@ -1,11 +1,33 @@
 <div class="arvore-permissao mt-3">
-  <ng-container *ngFor="let permissao of permissoes">
 
-    <ng-container
-      *ngTemplateOutlet="permissaoTemplate; context: { $implicit: permissao, nivel: 0 }">
-    </ng-container>
+  <div
+    class="card-sistema shadow-sm rounded-4 border-0 mb-3"
+    *ngFor="let grupo of permissoesPorSistema">
 
-  </ng-container>
+    <div class="header-sistema">
+      <div>
+        <h3 class="titulo-sistema mb-0">
+          Sistema {{ grupo.id_sistema }}
+        </h3>
+
+        <small class="text-muted">
+          {{ contarPermissoes(grupo.permissoes) }} permissão(ões)
+        </small>
+      </div>
+    </div>
+
+    <div class="body-sistema">
+
+      <ng-container *ngFor="let permissao of grupo.permissoes">
+        <ng-container
+          *ngTemplateOutlet="permissaoTemplate; context: { $implicit: permissao, nivel: 0 }">
+        </ng-container>
+      </ng-container>
+
+    </div>
+
+  </div>
+
 </div>
 
 <ng-template #permissaoTemplate let-permissao let-nivel="nivel">
@@ -29,15 +51,14 @@
       </mat-icon>
 
       <span *ngIf="!permissao.filhos?.length" class="espaco-seta"></span>
-
     </button>
 
     <span class="nome-permissao">
-      {{ permissao.nome }}
+      {{ permissao.id }} - {{ permissao.nome }}
     </span>
 
     <span class="descricao-permissao">
-      Sistema: {{ permissao.id_sistema }} Desc: {{ permissao.descricao }}
+      {{ permissao.descricao }}
     </span>
 
     <button
@@ -60,10 +81,26 @@
     <mat-form-field appearance="outline" class="campo-filho">
       <mat-label>Nome da permissão filha</mat-label>
 
-      <input
-        matInput
+      <mat-select
         [(ngModel)]="permissao.novoNome"
         name="novoNome{{ permissao.id }}">
+
+        <mat-option>
+          <ngx-mat-select-search
+            [formControl]="permissaoNomeFiltroCtrl"
+            placeholderLabel="Buscar permissão..."
+            noEntriesFoundLabel="Nenhuma permissão encontrada">
+          </ngx-mat-select-search>
+        </mat-option>
+
+        <mat-option
+          *ngFor="let item of permissoesNomeFiltradas"
+          [value]="item.nome"
+          (click)="selecionarNomeFilho(permissao, item)">
+          {{ item.id }} - {{ item.nome }}
+        </mat-option>
+
+      </mat-select>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="campo-filho">
@@ -96,11 +133,9 @@
 
   <div *ngIf="permissao.aberto">
     <ng-container *ngFor="let filho of permissao.filhos">
-
       <ng-container
         *ngTemplateOutlet="permissaoTemplate; context: { $implicit: filho, nivel: nivel + 1 }">
       </ng-container>
-
     </ng-container>
   </div>
 

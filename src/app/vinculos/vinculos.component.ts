@@ -11,49 +11,51 @@ import { BaseSistema, DEFAULT_SISTEMA } from '../types/sistema-type';
 import { Permissao, PermissaoModulo, SistemaPermissao } from '../types/permissao-type';
 import { DEFAULT_MODULO, FiltroModulos, Modulo } from '../types/modulos-type';
 
-/**
- * Componente responsável por gerenciar vínculos entre módulos/sistemas e permissões.
- * Permite selecionar um tipo de vínculo (sistema ou módulo) e gerenciar suas permissões.
- */
 @Component({
   selector: 'app-vinculos',
   templateUrl: './vinculos.component.html',
   styleUrls: ['./vinculos.component.scss']
 })
 export class VinculosComponent implements OnInit {
-  // Modal e seleção de tipo
+
   modalAberto = true;
   tipoSelecionado: 'sistema' | 'modulo' | null = null;
   modoVinculo = false;
 
-  // Dados de sistemas e permissões
   sistemas: BaseSistema[] = [];
-  permissoes: Permissao[] = [];
+  sistemasFiltrados: BaseSistema[] = [];
+  sistemaFiltroCtrl = new FormControl('');
 
-  // Dados de módulos
+  permissoes: Permissao[] = [];
+  permissoesNomeFiltradas: Permissao[] = [];
+  permissaoNomeFiltroCtrl = new FormControl('');
+
   modulo: Modulo[] = [];
   modulosFiltrados: Modulo[] = [];
   moduloFiltroCtrl = new FormControl('');
+
+  idSistemaModuloSelecionado: string | number | null = null;
   idModuloSelecionado: string | number | null = null;
 
-  // Controle de seleção e modificações de permissões
   permissoesSelecionadas: Permissao[] = [];
   permissoesSelecionadasIds: number[] = [];
   permissoesSelecionadasIdsOriginais: number[] = [];
+
   selecoesModificadas = false;
   ignoreNextSelecionadasEvent = false;
 
-  // Controle de visualização da árvore
   abrirArvorePermissao = false;
 
-  // Dados para busca e criação de permissões
   dadosModuloBusca: FiltroModulos = { ...DEFAULT_MODULO };
+
   dadosSistemaPermissao: SistemaPermissao = {
     id_sistema: '',
     nome: '',
     descricao: '',
     id_pai: null
   };
+
+  permissaoSistema: Permissao[] = [];
 
   constructor(
     private router: Router,
@@ -67,68 +69,67 @@ export class VinculosComponent implements OnInit {
     this.modalAberto = true;
 
     this.buscarSistemas();
-    this.buscarPermissoes();
+    this.buscarPermissoesGeral();
 
     this.moduloFiltroCtrl.valueChanges.subscribe((valor) => {
       this.filtrarModulos(valor || '');
     });
+
+    this.sistemaFiltroCtrl.valueChanges.subscribe((valor) => {
+      this.filtrarSistemas(valor || '');
+    });
+
+    this.permissaoNomeFiltroCtrl.valueChanges.subscribe((valor) => {
+      this.filtrarPermissoesNome(valor || '');
+    });
   }
 
-  /**
-   * Define o tipo de vínculo selecionado (sistema ou módulo).
-   */
   selecionarTipo(tipo: 'sistema' | 'modulo'): void {
     this.tipoSelecionado = tipo;
     this.modalAberto = false;
-    this.idModuloSelecionado = null;
-    this.permissoesSelecionadas = [];
 
-    if (tipo === 'modulo') {
-      this.buscarModulo();
-    }
+    this.idSistemaModuloSelecionado = null;
+    this.idModuloSelecionado = null;
+
+    this.modulo = [];
+    this.modulosFiltrados = [];
+    this.permissaoSistema = [];
+
+    this.permissoesSelecionadas = [];
+    this.permissoesSelecionadasIds = [];
+    this.permissoesSelecionadasIdsOriginais = [];
+
+    this.selecoesModificadas = false;
+    this.abrirArvorePermissao = false;
   }
 
   voltarTelaPrincipal(): void {
     this.router.navigate(['/gerencial']);
   }
 
-  /**
-   * Reabre o modal de seleção de tipo de vínculo.
-   */
   abrirModalNovamente(): void {
     this.modalAberto = true;
     this.abrirArvorePermissao = false;
     this.tipoSelecionado = null;
+    this.idSistemaModuloSelecionado = null;
     this.idModuloSelecionado = null;
+    this.permissaoSistema = [];
     this.permissoesSelecionadas = [];
     this.limparFormulario();
   }
 
-  /**
-   * Abre a árvore de permissões para criação de nova permissão.
-   */
-  abrirCadastroPermissaoUI(): void {
-    this.abrirArvorePermissao = false;
-    this.limparFormulario();
-  }
-
-  /**
-   * Volta para a lista após operação.
-   */
   voltarLista(): void {
     this.modoVinculo = false;
     this.abrirArvorePermissao = false;
     this.limparFormulario();
-    this.buscarPermissoes();
+    this.buscarPermissoesGeral();
   }
 
-  /**
-   * Busca todos os sistemas disponíveis.
-   */
   private buscarSistemas(): void {
     this.sistemaService.buscarSistemas({ ...DEFAULT_SISTEMA }).subscribe({
       next: (sistemas: BaseSistema[]) => {
         this.sistemas = sistemas;
+        this.sistemasFiltrados = sistemas;
       },
       error: () => {
         this.alerta.toast('Erro ao buscar sistemas!', 'error');
@@ -136,13 +137,11 @@ export class VinculosComponent implements OnInit {
     });
   }
 
-  /**
-   * Busca todas as permissões disponíveis.
-   */
-  buscarPermissoes(): void {
-    this.permissaoService.buscarPermissao().subscribe({
+  buscarPermissoesGeral(): void {
+    this.permissaoService.buscarPermissaoGeral().subscribe({
       next: (permissoes: Permissao[]) => {
         this.permissoes = permissoes;
+        this.permissoesNomeFiltradas = permissoes;
       },
       error: () => {
         this.alerta.toast('Erro ao buscar permissões!', 'error');
@@ -150,24 +149,53 @@ export class VinculosComponent implements OnInit {
     });
   }
 
-  /**
-   * Busca todos os módulos disponíveis.
-   */
-  private buscarModulo(): void {
-    this.moduloService.buscarModulos(this.dadosModuloBusca).subscribe({
+  buscaPermissaoSistema(): void {
+    this.permissaoService.buscarPermissao().subscribe({
+      next: (data: Permissao[]) => {
+        this.permissaoSistema = data
+          .filter((p: Permissao) => Number(p.id_sistema) === Number(this.idSistemaModuloSelecionado || p.id_sistema))
+          .sort((a, b) => Number(a.id) - Number(b.id));
+      },
+      error: () => {
+        this.alerta.toast('Erro ao buscar permissões do sistema!', 'error');
+      }
+    });
+  }
+
+  aoSelecionarSistemaModulo(): void {
+    this.idModuloSelecionado = null;
+    this.modulo = [];
+    this.modulosFiltrados = [];
+    this.permissaoSistema = [];
+
+    this.moduloFiltroCtrl.setValue('');
+    this.resetarPermissoesSelecionadas();
+
+    if (!this.idSistemaModuloSelecionado) {
+      return;
+    }
+
+    this.buscarModuloPorSistema();
+    this.buscaPermissaoSistema();
+  }
+
+  private buscarModuloPorSistema(): void {
+    const filtro: any = {
+      ...DEFAULT_MODULO,
+      id_sistema: this.idSistemaModuloSelecionado
+    };
+
+    this.moduloService.buscarModulos(filtro).subscribe({
       next: (data: Modulo[]) => {
         this.modulo = data;
         this.modulosFiltrados = data;
       },
       error: () => {
-        this.alerta.toast('Erro ao buscar módulos!', 'error');
+        this.alerta.toast('Erro ao buscar módulos do sistema!', 'error');
       }
     });
   }
 
-  /**
-   * Filtra módulos por nome.
-   */
   filtrarModulos(valor: string): void {
     if (!valor?.trim()) {
       this.modulosFiltrados = this.modulo;
@@ -175,31 +203,66 @@ export class VinculosComponent implements OnInit {
     }
 
     const filtro = valor.toLowerCase().trim();
+
     this.modulosFiltrados = this.modulo.filter((modulo: Modulo) =>
       modulo.nome?.toLowerCase().includes(filtro)
     );
   }
 
-  /**
-   * Abre a interface para vincular nova permissão ao sistema.
-   */
+  filtrarSistemas(valor: string): void {
+    if (!valor?.trim()) {
+      this.sistemasFiltrados = this.sistemas;
+      return;
+    }
+
+    const filtro = valor.toLowerCase().trim();
+
+    this.sistemasFiltrados = this.sistemas.filter((sistema: BaseSistema) =>
+      sistema.nome?.toLowerCase().includes(filtro)
+    );
+  }
+
+  filtrarPermissoesNome(valor: string): void {
+    if (!valor?.trim()) {
+      this.permissoesNomeFiltradas = this.permissoes;
+      return;
+    }
+
+    const filtro = valor.toLowerCase().trim();
+
+    this.permissoesNomeFiltradas = this.permissoes.filter((permissao: Permissao) =>
+      permissao.nome?.toLowerCase().includes(filtro)
+    );
+  }
+
   redirecionaPermissao(): void {
     this.modoVinculo = true;
     this.abrirArvorePermissao = false;
     this.limparFormulario();
   }
 
-  /**
-   * Ao selecionar um módulo, busca as permissões associadas a ele.
-   */
   aoSelecionarModulo(): void {
+    if (!this.idSistemaModuloSelecionado) {
+      this.alerta.toast('Selecione um sistema primeiro!', 'warning');
+      this.idModuloSelecionado = null;
+      return;
+    }
+
+    if (!this.idModuloSelecionado) {
+      return;
+    }
+
     this.resetarPermissoesSelecionadas();
     this.ignoreNextSelecionadasEvent = true;
 
     this.permissaoService.buscaPermissaoModulos(this.idModuloSelecionado).subscribe({
       next: (data: PermissaoModulo[]) => {
         this.permissoesSelecionadasIds = data.map(item => item.id_permissao);
-        this.permissoesSelecionadasIdsOriginais = [...this.permissoesSelecionadasIds].sort((a, b) => a - b);
+
+        this.permissoesSelecionadasIdsOriginais = [
+          ...this.permissoesSelecionadasIds
+        ].sort((a, b) => a - b);
+
         this.selecoesModificadas = false;
       },
       error: () => {
@@ -208,9 +271,6 @@ export class VinculosComponent implements OnInit {
     });
   }
 
-  /**
-   * Reseta o estado das permissões selecionadas.
-   */
   private resetarPermissoesSelecionadas(): void {
     this.permissoesSelecionadas = [];
     this.permissoesSelecionadasIds = [];
@@ -218,10 +278,6 @@ export class VinculosComponent implements OnInit {
     this.selecoesModificadas = false;
   }
 
-  /**
-   * Recebe as permissões selecionadas da árvore de permissões.
-   * Detecta mudanças comparando com estado original.
-   */
   receberPermissoesSelecionadas(permissoes: Permissao[]): void {
     if (this.ignoreNextSelecionadasEvent) {
       this.ignoreNextSelecionadasEvent = false;
@@ -230,26 +286,29 @@ export class VinculosComponent implements OnInit {
     }
 
     this.permissoesSelecionadas = permissoes;
+
     const selecionadasIds = this.permissoesSelecionadas
       .map(permissao => permissao.id)
       .sort((a, b) => a - b);
 
-    this.selecoesModificadas = !this.arraysEqual(this.permissoesSelecionadasIdsOriginais, selecionadasIds);
+    this.selecoesModificadas = !this.arraysEqual(
+      this.permissoesSelecionadasIdsOriginais,
+      selecionadasIds
+    );
   }
 
-  /**
-   * Compara dois arrays de números para verificar igualdade.
-   */
   private arraysEqual(a: number[], b: number[]): boolean {
     if (a.length !== b.length) return false;
+
     return a.every((value, index) => value === b[index]);
   }
 
-  /**
-   * Salva as modificações nas permissões do módulo.
-   * Calcula diferenças e executa operações de add/remove conforme necessário.
-   */
   salvarPermissaoModulo(): void {
+    if (!this.idSistemaModuloSelecionado) {
+      this.alerta.toast('Selecione um sistema!', 'warning');
+      return;
+    }
+
     if (!this.idModuloSelecionado) {
       this.alerta.toast('Selecione um módulo!', 'warning');
       return;
@@ -258,21 +317,28 @@ export class VinculosComponent implements OnInit {
     const permissaoIdsAtuais = this.permissoesSelecionadas.map(p => p.id);
     const permissaoIdsOriginais = this.permissoesSelecionadasIdsOriginais;
 
-    const permissoesParaAdicionar = permissaoIdsAtuais.filter(id => !permissaoIdsOriginais.includes(id));
-    const permissoesParaRemover = permissaoIdsOriginais.filter(id => !permissaoIdsAtuais.includes(id));
+    const permissoesParaAdicionar = permissaoIdsAtuais.filter(
+      id => !permissaoIdsOriginais.includes(id)
+    );
+
+    const permissoesParaRemover = permissaoIdsOriginais.filter(
+      id => !permissaoIdsAtuais.includes(id)
+    );
 
     const totalOperacoes = permissoesParaAdicionar.length + permissoesParaRemover.length;
+
     if (totalOperacoes === 0) {
       this.alerta.toast('Nenhuma alteração a salvar!', 'info');
       return;
     }
 
-    this.executarOperacoesPermissao(permissoesParaAdicionar, permissoesParaRemover, totalOperacoes);
+    this.executarOperacoesPermissao(
+      permissoesParaAdicionar,
+      permissoesParaRemover,
+      totalOperacoes
+    );
   }
 
-  /**
-   * Executa operações de adição e remoção de permissões.
-   */
   private executarOperacoesPermissao(
     permissoesParaAdicionar: number[],
     permissoesParaRemover: number[],
@@ -281,6 +347,7 @@ export class VinculosComponent implements OnInit {
     let operacoesCompletas = 0;
     let sucessos = 0;
     let erros = 0;
+
     const idModuloNum = Number(this.idModuloSelecionado);
 
     const verificarConclusao = () => {
@@ -323,13 +390,9 @@ export class VinculosComponent implements OnInit {
     });
   }
 
-  /**
-   * Finaliza as operações e exibe mensagens de resultado.
-   */
   private finalizarOperacoes(sucessos: number, erros: number): void {
     if (erros === 0) {
       this.alerta.toast(`${sucessos} operação(ões) concluída(s) com sucesso!`, 'success');
-      this.limparFormulario();
       this.selecoesModificadas = false;
       this.aoSelecionarModulo();
     } else {
@@ -337,23 +400,17 @@ export class VinculosComponent implements OnInit {
     }
   }
 
-  /**
-   * Abre a árvore de permissões para visualização/seleção.
-   */
   openArvorePermissao(): void {
-    this.buscarPermissoes();
+    this.buscaPermissaoSistema();
     this.abrirArvorePermissao = true;
   }
 
-  /**
-   * Cria uma nova permissão filha.
-   */
   abrirCadastroPermissao(novaPermissao: SistemaPermissao): void {
     this.permissaoService.adicionarPermissao(novaPermissao).subscribe({
       next: () => {
         this.alerta.toast('Permissão filha salva com sucesso!', 'success');
-        this.buscarPermissoes();
-        this.abrirArvorePermissao = true;
+        this.buscarPermissoesGeral();
+        this.openArvorePermissao();
       },
       error: () => {
         this.alerta.toast('Erro ao salvar permissão filha!', 'error');
@@ -361,9 +418,6 @@ export class VinculosComponent implements OnInit {
     });
   }
 
-  /**
-   * Salva uma nova permissão no sistema.
-   */
   salvarPermissao(): void {
     if (!this.validarDadosPermissao()) return;
 
@@ -371,7 +425,7 @@ export class VinculosComponent implements OnInit {
       next: () => {
         this.alerta.toast('Permissão salva com sucesso!', 'success');
         this.limparFormulario();
-        this.buscarPermissoes();
+        this.buscarPermissoesGeral();
       },
       error: () => {
         this.alerta.toast('Erro ao salvar permissão!', 'error');
@@ -379,9 +433,6 @@ export class VinculosComponent implements OnInit {
     });
   }
 
-  /**
-   * Valida os dados de permissão antes de salvar.
-   */
   private validarDadosPermissao(): boolean {
     if (!this.dadosSistemaPermissao.id_sistema) {
       this.alerta.toast('Selecione um sistema!', 'warning');
@@ -401,9 +452,6 @@ export class VinculosComponent implements OnInit {
     return true;
   }
 
-  /**
-   * Limpa todos os dados do formulário.
-   */
   private limparFormulario(): void {
     this.dadosSistemaPermissao = {
       id_sistema: '',
@@ -413,8 +461,23 @@ export class VinculosComponent implements OnInit {
     };
 
     this.moduloFiltroCtrl.setValue('');
+    this.sistemaFiltroCtrl.setValue('');
+    this.permissaoNomeFiltroCtrl.setValue('');
+
+    this.idSistemaModuloSelecionado = null;
     this.idModuloSelecionado = null;
+
     this.permissoesSelecionadas = [];
-    this.modulosFiltrados = this.modulo;
+    this.permissoesSelecionadasIds = [];
+    this.permissoesSelecionadasIdsOriginais = [];
+
+    this.modulo = [];
+    this.modulosFiltrados = [];
+    this.permissaoSistema = [];
+
+    this.sistemasFiltrados = this.sistemas;
+    this.permissoesNomeFiltradas = this.permissoes;
+
+    this.selecoesModificadas = false;
   }
 }

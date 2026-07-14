@@ -120,6 +120,19 @@
             </div>
           </a>
 
+          <a mat-list-item routerLink="/configura-contrato" *ngIf="usuarioLogado === 'admin'">
+            <div class="entry"
+              [class.entry-collapsed]="isCollapsed"
+            >
+              <mat-icon>
+                data_usage
+              </mat-icon>
+              <span *ngIf="!isCollapsed">
+                Config. Banco de Dados
+              </span>
+            </div>
+          </a>
+
 
 
         </mat-nav-list>

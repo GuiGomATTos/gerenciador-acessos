@@ -4,37 +4,42 @@ import {
   Input,
   Output,
   OnChanges,
-  SimpleChanges
+  SimpleChanges,
+  OnInit
 } from '@angular/core';
+
+import { FormControl } from '@angular/forms';
 
 import { Permissao, SistemaPermissao } from '../types/permissao-type';
 import { AlertComponent } from 'src/componentes/alert/alert.component';
 
-/**
- * Componente que exibe uma árvore hierárquica de permissões.
- * Suporta seleção com checkboxes, expansão de nós, e criação de permissões filhas.
- */
+interface GrupoSistemaPermissao {
+  id_sistema: number | string;
+  permissoes: Permissao[];
+}
+
 @Component({
   selector: 'app-arvore-permissao',
   templateUrl: './arvore-permissao.component.html',
   styleUrls: ['./arvore-permissao.component.scss']
 })
-export class ArvorePermissaoComponent implements OnChanges {
-  // Entrada de dados
+export class ArvorePermissaoComponent implements OnChanges, OnInit {
+
   @Input() permissoesBanco: Permissao[] = [];
   @Input() mostrarCheckbox = false;
   @Input() mostrarBotaoAdd = false;
   @Input() selectedPermissionIds: number[] = [];
 
-  // Eventos de saída
   @Output() cadastrarFilhoEvent = new EventEmitter<SistemaPermissao>();
   @Output() selecionadasEvent = new EventEmitter<Permissao[]>();
 
-  // Dados da árvore
   permissoes: Permissao[] = [];
+  permissoesPorSistema: GrupoSistemaPermissao[] = [];
   permissoesSelecionadas: Permissao[] = [];
 
-  // Mapas para otimização de performance (O(1) lookup)
+  permissaoNomeFiltroCtrl = new FormControl('');
+  permissoesNomeFiltradas: Permissao[] = [];
+
   private parentMap: Map<number, Permissao> = new Map();
   private nodeMap: Map<number, Permissao> = new Map();
 
@@ -42,9 +47,17 @@ export class ArvorePermissaoComponent implements OnChanges {
     private alerta: AlertComponent
   ) {}
 
+  ngOnInit(): void {
+    this.permissaoNomeFiltroCtrl.valueChanges.subscribe((valor) => {
+      this.filtrarPermissoesNome(valor || '');
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['permissoesBanco']) {
       this.montarArvore();
+      this.agruparPorSistema();
+      this.permissoesNomeFiltradas = [...this.permissoesBanco].sort((a, b) => Number(a.id) - Number(b.id));
       this.inicializarSelecao();
     }
 
@@ -58,21 +71,22 @@ export class ArvorePermissaoComponent implements OnChanges {
     }
   }
 
-  /**
-   * Monta a estrutura hierárquica da árvore a partir dos dados do banco.
-   * Popula os mapas de pais e nós para otimização de performance.
-   */
   private montarArvore(): void {
+    this.parentMap.clear();
+    this.nodeMap.clear();
+
     const map = new Map<number, Permissao>();
 
-    const permissoesClone: Permissao[] = this.permissoesBanco.map((item: Permissao) => ({
-      ...item,
-      filhos: [],
-      aberto: item.aberto || false,
-      cadastrandoFilho: false,
-      novoNome: '',
-      novaDescricao: ''
-    }));
+    const permissoesClone: Permissao[] = this.permissoesBanco
+      .map((item: Permissao) => ({
+        ...item,
+        filhos: [],
+        aberto: item.aberto || false,
+        cadastrandoFilho: false,
+        novoNome: '',
+        novaDescricao: ''
+      }))
+      .sort((a, b) => Number(a.id) - Number(b.id));
 
     permissoesClone.forEach((item: Permissao) => {
       map.set(Number(item.id), item);
@@ -81,42 +95,101 @@ export class ArvorePermissaoComponent implements OnChanges {
     const raiz: Permissao[] = [];
 
     permissoesClone.forEach((item: Permissao) => {
-      if (item.id_pai) {
-        const pai = map.get(Number(item.id_pai));
+      const idPai = item.id_pai ? Number(item.id_pai) : null;
 
-        if (pai) {
-          if (!pai.filhos) {
-            pai.filhos = [];
-          }
+      if (idPai === null) {
+        raiz.push(item);
+        return;
+      }
 
-          pai.filhos.push(item);
-          this.parentMap.set(Number(item.id), pai);
-        } else {
-          raiz.push(item);
-        }
+      const pai = map.get(idPai);
+
+      if (pai) {
+        pai.filhos = pai.filhos || [];
+        pai.filhos.push(item);
+        this.parentMap.set(Number(item.id), pai);
       } else {
         raiz.push(item);
       }
     });
 
+    this.ordenarFilhos(raiz);
+
     this.nodeMap = map;
     this.permissoes = raiz;
   }
 
-  /**
-   * Alterna o estado de abertura/fechamento de um nó.
-   */
+  private ordenarFilhos(permissoes: Permissao[]): void {
+    permissoes.sort((a, b) => Number(a.id) - Number(b.id));
+
+    permissoes.forEach((permissao: Permissao) => {
+      if (permissao.filhos?.length) {
+        this.ordenarFilhos(permissao.filhos);
+      }
+    });
+  }
+
+  private agruparPorSistema(): void {
+    const grupos = new Map<number | string, Permissao[]>();
+
+    this.permissoes.forEach((permissao: Permissao) => {
+      const idSistema = permissao.id_sistema || 'Sem sistema';
+
+      if (!grupos.has(idSistema)) {
+        grupos.set(idSistema, []);
+      }
+
+      grupos.get(idSistema)?.push(permissao);
+    });
+
+    this.permissoesPorSistema = Array.from(grupos.entries())
+      .map(([id_sistema, permissoes]) => ({
+        id_sistema,
+        permissoes
+      }))
+      .sort((a, b) => Number(a.id_sistema) - Number(b.id_sistema));
+  }
+
+  contarPermissoes(permissoes: Permissao[]): number {
+    let total = 0;
+
+    permissoes.forEach((permissao: Permissao) => {
+      total++;
+
+      if (permissao.filhos?.length) {
+        total += this.contarPermissoes(permissao.filhos);
+      }
+    });
+
+    return total;
+  }
+
+  filtrarPermissoesNome(valor: string): void {
+    if (!valor?.trim()) {
+      this.permissoesNomeFiltradas = [...this.permissoesBanco].sort((a, b) => Number(a.id) - Number(b.id));
+      return;
+    }
+
+    const filtro = valor.toLowerCase().trim();
+
+    this.permissoesNomeFiltradas = this.permissoesBanco
+      .filter((permissao: Permissao) =>
+        permissao.nome?.toLowerCase().includes(filtro)
+      )
+      .sort((a, b) => Number(a.id) - Number(b.id));
+  }
+
+  selecionarNomeFilho(permissaoPai: Permissao, permissaoSelecionada: Permissao): void {
+    permissaoPai.novoNome = permissaoSelecionada.nome;
+    permissaoPai.novaDescricao = permissaoSelecionada.descricao || '';
+  }
+
   toggleAbrir(permissao: Permissao): void {
     if (permissao.filhos?.length) {
       permissao.aberto = !permissao.aberto;
     }
   }
 
-  /**
-   * Manipula a seleção/deseleção de uma permissão via checkbox.
-   * Se marcada: adiciona a permissão e marca pais recursivamente.
-   * Se desmarcada: remove a permissão e todos os filhos recursivamente.
-   */
   selecionarPermissao(permissao: Permissao, checked: boolean): void {
     if (checked) {
       this.adicionarSelecionada(permissao);
@@ -129,9 +202,6 @@ export class ArvorePermissaoComponent implements OnChanges {
     this.selecionadasEvent.emit(this.permissoesSelecionadas);
   }
 
-  /**
-   * Adiciona uma permissão à lista de selecionadas se não existir.
-   */
   private adicionarSelecionada(permissao: Permissao): void {
     const existe = this.permissoesSelecionadas.some(p => p.id === permissao.id);
 
@@ -140,16 +210,12 @@ export class ArvorePermissaoComponent implements OnChanges {
     }
   }
 
-  /**
-   * Remove uma permissão da lista de selecionadas.
-   */
   private removerSelecionada(permissao: Permissao): void {
-    this.permissoesSelecionadas = this.permissoesSelecionadas.filter(p => p.id !== permissao.id);
+    this.permissoesSelecionadas = this.permissoesSelecionadas.filter(
+      p => p.id !== permissao.id
+    );
   }
 
-  /**
-   * Marca recursivamente todos os pais de uma permissão.
-   */
   private marcarPais(permissao: Permissao): void {
     let pai = this.parentMap.get(Number(permissao.id));
 
@@ -159,11 +225,8 @@ export class ArvorePermissaoComponent implements OnChanges {
     }
   }
 
-  /**
-   * Remove recursivamente todos os filhos de uma permissão.
-   */
   private desmarcarFilhos(permissao: Permissao): void {
-    if (permissao.filhos && permissao.filhos.length > 0) {
+    if (permissao.filhos?.length) {
       permissao.filhos.forEach(filho => {
         this.removerSelecionada(filho);
         this.desmarcarFilhos(filho);
@@ -171,16 +234,10 @@ export class ArvorePermissaoComponent implements OnChanges {
     }
   }
 
-  /**
-   * Verifica se uma permissão está selecionada.
-   */
   isSelecionada(permissao: Permissao): boolean {
     return this.permissoesSelecionadas.some(p => p.id === permissao.id);
   }
 
-  /**
-   * Inicializa a seleção baseado nos IDs fornecidos via input.
-   */
   private inicializarSelecao(): void {
     this.permissoesSelecionadas = [];
 
@@ -191,6 +248,7 @@ export class ArvorePermissaoComponent implements OnChanges {
 
     this.selectedPermissionIds.forEach(id => {
       const permissao = this.nodeMap.get(Number(id));
+
       if (permissao) {
         this.adicionarSelecionada(permissao);
         this.marcarPais(permissao);
@@ -200,28 +258,22 @@ export class ArvorePermissaoComponent implements OnChanges {
     this.selecionadasEvent.emit(this.permissoesSelecionadas);
   }
 
-  /**
-   * Abre o input para cadastro de permissão filha.
-   */
   abrirInputFilho(permissao: Permissao): void {
     permissao.cadastrandoFilho = true;
     permissao.aberto = true;
     permissao.novoNome = '';
     permissao.novaDescricao = '';
+
+    this.permissaoNomeFiltroCtrl.setValue('');
+    this.permissoesNomeFiltradas = [...this.permissoesBanco].sort((a, b) => Number(a.id) - Number(b.id));
   }
 
-  /**
-   * Cancela o cadastro de permissão filha.
-   */
   cancelarCadastroFilho(permissao: Permissao): void {
     permissao.cadastrandoFilho = false;
     permissao.novoNome = '';
     permissao.novaDescricao = '';
   }
 
-  /**
-   * Salva uma nova permissão filha.
-   */
   salvarFilho(permissaoPai: Permissao): void {
     if (!permissaoPai.novoNome?.trim()) {
       this.alerta.toast('Informe o nome da permissão filha.', 'warning');

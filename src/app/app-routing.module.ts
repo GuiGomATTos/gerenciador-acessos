@@ -11,6 +11,8 @@ import { ClientesComponent } from './clientes/clientes.component';
 import { CadastroContratoComponent } from './cadastro-contrato/cadastro-contrato.component';
 import { PermissaoComponent } from './permissao/permissao.component';
 import { VinculosComponent } from './vinculos/vinculos.component';
+import { ConfiguracaoContratoComponent } from './configuracao-contrato/configuracao-contrato.component';
+import { CadastrarEditarConfigContratoComponent } from './cadastrar-editar-config-contrato/cadastrar-editar-config-contrato.component';
 
 
 const routes: Routes = [
@@ -23,7 +25,9 @@ const routes: Routes = [
    { path: 'clientes', component: ClientesComponent, canActivate: [AuthGuard] },
    { path: 'cadastro-acessos', component: CadastroContratoComponent, canActivate: [AuthGuard] },
    { path: 'permissao', component: PermissaoComponent, canActivate: [AuthGuard] },
-   { path: 'vinculos', component: VinculosComponent, canActivate: [AdminGuard] }
+   { path: 'vinculos', component: VinculosComponent, canActivate: [AdminGuard] },
+   { path: 'configura-contrato', component: ConfiguracaoContratoComponent, canActivate: [AuthGuard] },
+   { path: 'cadastrar-contrato/:codigo', component: CadastrarEditarConfigContratoComponent, canActivate: [AuthGuard]},
   ];
 
 @NgModule({

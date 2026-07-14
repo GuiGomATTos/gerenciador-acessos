@@ -79,3 +79,30 @@
 .btn-edit {
   color: #ec4899;
 }
+
+.card-sistema {
+  background: #fff;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.header-sistema {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.titulo-sistema {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.body-sistema {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

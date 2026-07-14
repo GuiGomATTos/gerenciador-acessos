@@ -125,72 +125,95 @@
     </div>     
   </div>
 
-  <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" *ngIf="dadosEmpresa || modoEditar">
-    <div class="d-flex align-items-center mb-3">
-      <mat-icon class="cor-filtro">computer</mat-icon>
-      <h2 class="ms-2 mb-0 titulo">
-        Selecione as configurações do Sistema
-      </h2>
-    </div>
-
-    <mat-accordion>
-      <mat-expansion-panel>
-        <mat-expansion-panel-header>
-          <mat-panel-description>
-            {{ sistemasSelecionados.length }} selecionado(s)
-          </mat-panel-description>
-        </mat-expansion-panel-header>
-
-        <div class="lista-sistemas">
-          <mat-checkbox
-            class="mb-2"
-            *ngFor="let s of sistema"
-            color="primary"
-            [checked]="s.id ? isSistemaSelecionado(s.id) : false"
-            (change)="s.id && toggleSistema(s.id, $event.checked)">
-            {{ s.id }} - {{ s.nome }}
-          </mat-checkbox>
-        </div>
-      </mat-expansion-panel>
-    </mat-accordion>
+<div class="card p-3 shadow-sm rounded-4 border-0 mt-3" *ngIf="dadosEmpresa || modoEditar">
+  <div class="d-flex align-items-center mb-3">
+    <mat-icon class="cor-filtro">computer</mat-icon>
+    <h2 class="ms-2 mb-0 titulo">
+      Selecione as configurações do Sistema
+    </h2>
   </div>
 
-  <div class="card p-3 shadow-sm rounded-4 border-0 mt-3" *ngIf="modulos.length > 0"> 
-    <div class="d-flex align-items-center mb-3">
-      <mat-icon class="cor-filtro">view_week</mat-icon>
-      <h2 class="ms-2 mb-0 titulo">
-        Selecione os módulos
-      </h2>
-    </div>
+  <mat-accordion>
+    <mat-expansion-panel>
 
-    <mat-accordion multi>
-      <mat-expansion-panel *ngFor="let s of getSistemasSelecionadosObjetos()" class="mt-2">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          Sistemas disponíveis
+        </mat-panel-title>
 
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            Sistema: {{ s.id }} - {{ s.nome }}
-          </mat-panel-title>
+        <mat-panel-description>
+          {{ sistemasSelecionados.length }}
+          {{ sistemasSelecionados.length === 1 ? 'selecionado' : 'selecionados' }}
+        </mat-panel-description>
+      </mat-expansion-panel-header>
 
-          <mat-panel-description>
-            {{ getModulosSelecionadosPorSistema(s.id!) }}
-            {{ getModulosSelecionadosPorSistema(s.id!) === 1 ? 'selecionado' : 'selecionados' }}
-          </mat-panel-description>
-        </mat-expansion-panel-header>
+      <div class="lista-sistemas-check">
 
-        <div class="lista-sistemas">
-          <mat-checkbox
-            class="mb-2"
-            *ngFor="let m of getModulosPorSistema(s.id!)"
-            color="primary"
-            [checked]="isModuloSelecionado(m.id)"
-            (change)="toggleModulo(m.id, $event.checked)">
-            {{ m.id }} - {{ m.nome }}
-          </mat-checkbox>
-        </div>
+        <mat-checkbox
+          class="sistema-checkbox"
+          *ngFor="let s of sistema"
+          color="primary"
+          [checked]="s.id ? isSistemaSelecionado(s.id) : false"
+          (change)="s.id && toggleSistema(s.id, $event.checked)">
 
-      </mat-expansion-panel>
-    </mat-accordion>
+          {{ s.id }} - {{ s.nome }}
+
+        </mat-checkbox>
+
+      </div>
+
+    </mat-expansion-panel>
+  </mat-accordion>
+</div>
+
+<div class="card p-3 shadow-sm rounded-4 border-0 mt-3" *ngIf="modulos.length > 0">
+
+  <div class="d-flex align-items-center mb-3">
+    <mat-icon class="cor-filtro">view_week</mat-icon>
+    <h2 class="ms-2 mb-0 titulo">
+      Selecione os módulos
+    </h2>
   </div>
+
+  <mat-accordion multi>
+
+    <mat-expansion-panel
+      *ngFor="let s of getSistemasSelecionadosObjetos()"
+      class="mt-2">
+
+      <mat-expansion-panel-header>
+
+        <mat-panel-title>
+          Sistema: {{ s.id }} - {{ s.nome }}
+        </mat-panel-title>
+
+        <mat-panel-description>
+          {{ getModulosSelecionadosPorSistema(s.id!) }}
+          {{ getModulosSelecionadosPorSistema(s.id!) === 1 ? 'selecionado' : 'selecionados' }}
+        </mat-panel-description>
+
+      </mat-expansion-panel-header>
+
+      <div class="lista-modulos">
+
+        <mat-checkbox
+          class="modulo-checkbox"
+          *ngFor="let m of getModulosPorSistema(s.id!)"
+          color="primary"
+          [checked]="isModuloSelecionado(m.id)"
+          (change)="toggleModulo(m.id, $event.checked)">
+
+          {{ m.id }} - {{ m.nome }}
+
+        </mat-checkbox>
+
+      </div>
+
+    </mat-expansion-panel>
+
+  </mat-accordion>
+
+</div>
 
   <div class="d-flex justify-content-end gap-3 mt-3">
     <button

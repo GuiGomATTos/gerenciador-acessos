@@ -3,7 +3,6 @@
 
     <ng-container *ngIf="!modoEditar">
 
-      <!-- #region FILTROS -->
       <form (ngSubmit)="pesquisarClientes()">
         <div class="card p-3 shadow-sm rounded-4 border-0">
 
@@ -21,8 +20,7 @@
                   matInput
                   placeholder="Digite o nome fantasia"
                   [(ngModel)]="filtro.nomeFantasia"
-                  name="nomeFantasia"
-                >
+                  name="nomeFantasia">
               </mat-form-field>
             </div>
 
@@ -33,8 +31,7 @@
                   matInput
                   placeholder="Digite o CNPJ"
                   [(ngModel)]="filtro.documento"
-                  name="documento"
-                >
+                  name="documento">
               </mat-form-field>
             </div>
 
@@ -60,9 +57,7 @@
           </div>
         </div>
       </form>
-      <!-- #endregion -->
 
-      <!-- #region BOTÃO CADASTRAR -->
       <div class="text-end mt-3 mb-3">
         <button
           mat-raised-button
@@ -73,9 +68,7 @@
           Configurar Acessos
         </button>
       </div>
-      <!-- #endregion -->
 
-      <!-- #region TABELA DADOS -->
       <div class="card shadow-sm rounded-4 border-0 p-3 mt-3">
 
         <div class="row tabela-header">
@@ -112,18 +105,14 @@
 
         </div>
 
-        <div
-          class="text-center p-3"
-          *ngIf="dadosClientes.length === 0">
+        <div class="text-center p-3" *ngIf="dadosClientes.length === 0">
           Nenhum cliente encontrado.
         </div>
 
       </div>
-      <!-- #endregion -->
 
     </ng-container>
 
-    <!-- #region SELEÇÃO DE CONTRATO -->
     <div class="container-fluid p-3" *ngIf="modoEditar">
 
       <form>
@@ -140,8 +129,7 @@
               <div class="col-1">Id</div>
               <div class="col-1">Contrato</div>
               <div class="col-2">Data início</div>
-              <div class="col-3">Sistema(s)</div>
-              <div class="col-3">Módulo(s)</div>
+              <div class="col-6">Sistema / Módulos</div>
               <div class="col-2">Ações</div>
             </div>
 
@@ -164,39 +152,35 @@
                 {{ c.data_inicio | date:'dd/MM/yyyy' }}
               </div>
 
-              <div class="col-3">
+              <div class="col-6 text-start">
                 <mat-accordion>
-                  <mat-expansion-panel>
+
+                  <mat-expansion-panel *ngFor="let sistema of c.sistemas">
+
                     <mat-expansion-panel-header>
                       <mat-panel-title>
-                        Sistemas
+                        {{ sistema.nome }}
                       </mat-panel-title>
                     </mat-expansion-panel-header>
 
-                    <div class="text-start">
-                      <div *ngFor="let s of c.sistemas">
-                        {{ s.nome }}
-                      </div>
-                    </div>
-                  </mat-expansion-panel>
-                </mat-accordion>
-              </div>
+                    <div class="modulos-sistema">
 
-              <div class="col-3">
-                <mat-accordion>
-                  <mat-expansion-panel>
-                    <mat-expansion-panel-header>
-                      <mat-panel-title>
-                        Módulos
-                      </mat-panel-title>
-                    </mat-expansion-panel-header>
-
-                    <div class="text-start">
-                      <div *ngFor="let m of c.modulos">
-                        {{ m.modulo }}
+                      <div
+                        class="modulo-item"
+                        *ngFor="let modulo of getModulosPorSistema(c, sistema)">
+                        {{ modulo.modulo || modulo.nome }}
                       </div>
+
+                      <div
+                        class="text-muted"
+                        *ngIf="getModulosPorSistema(c, sistema).length === 0">
+                        Nenhum módulo vinculado.
+                      </div>
+
                     </div>
+
                   </mat-expansion-panel>
+
                 </mat-accordion>
               </div>
 
@@ -214,9 +198,7 @@
 
             </div>
 
-            <div
-              class="text-center p-3"
-              *ngIf="contratosCnpj.length === 0">
+            <div class="text-center p-3" *ngIf="contratosCnpj.length === 0">
               Nenhum contrato encontrado para este cliente.
             </div>
 
@@ -237,7 +219,6 @@
       </form>
 
     </div>
-    <!-- #endregion -->
 
   </div>
 </ng-container>

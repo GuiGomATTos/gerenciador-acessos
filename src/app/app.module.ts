@@ -34,6 +34,8 @@ import { CadastroContratoComponent } from './cadastro-contrato/cadastro-contrato
 import { A11yModule } from "@angular/cdk/a11y";
 import { VinculosComponent } from './vinculos/vinculos.component';
 import { ArvorePermissaoComponent } from './arvore-permissao/arvore-permissao.component';
+import { ConfiguracaoContratoComponent } from './configuracao-contrato/configuracao-contrato.component';
+import { CadastrarEditarConfigContratoComponent } from './cadastrar-editar-config-contrato/cadastrar-editar-config-contrato.component';
  
 
 
@@ -52,7 +54,9 @@ import { ArvorePermissaoComponent } from './arvore-permissao/arvore-permissao.co
     MatMultiSelectSearchComponent,
     CadastroContratoComponent,
     VinculosComponent,
-    ArvorePermissaoComponent,  
+    ArvorePermissaoComponent,
+    ConfiguracaoContratoComponent,
+    CadastrarEditarConfigContratoComponent,  
   ],
   imports: [
     BrowserModule,

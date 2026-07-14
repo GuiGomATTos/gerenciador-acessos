@@ -59,8 +59,35 @@
         </div>
 
         <div class="row" *ngIf="tipoSelecionado === 'modulo'">
-          <div class="col-md-4">
 
+          <div class="col-md-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Selecione o sistema</mat-label>
+
+              <mat-select
+                name="id_sistema_modulo"
+                [(ngModel)]="idSistemaModuloSelecionado"
+                (selectionChange)="aoSelecionarSistemaModulo()">
+
+                <mat-option>
+                  <ngx-mat-select-search
+                    [formControl]="sistemaFiltroCtrl"
+                    placeholderLabel="Buscar sistema..."
+                    noEntriesFoundLabel="Nenhum sistema encontrado">
+                  </ngx-mat-select-search>
+                </mat-option>
+
+                <mat-option
+                  *ngFor="let sistema of sistemasFiltrados"
+                  [value]="sistema.id">
+                  {{ sistema.nome }}
+                </mat-option>
+
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-4" *ngIf="idSistemaModuloSelecionado">
             <mat-form-field appearance="outline" class="w-100">
               <mat-label>Selecione o módulo</mat-label>
 
@@ -79,25 +106,26 @@
 
                 <mat-option
                   *ngFor="let modulo of modulosFiltrados"
-                  [value]="modulo.id"
-                  
-                  >
+                  [value]="modulo.id">
                   {{ modulo.nome }}
                 </mat-option>
 
               </mat-select>
             </mat-form-field>
-
           </div>
+
         </div>
 
       </div>
 
-      <div class="row mt-3" *ngIf="tipoSelecionado === 'modulo' && idModuloSelecionado">
+      <div
+        class="row mt-3"
+        *ngIf="tipoSelecionado === 'modulo' && idSistemaModuloSelecionado && idModuloSelecionado">
+
         <div class="col-12">
 
           <app-arvore-permissao
-            [permissoesBanco]="permissoes"
+            [permissoesBanco]="permissaoSistema"
             [mostrarCheckbox]="true"
             [mostrarBotaoAdd]="false"
             [selectedPermissionIds]="permissoesSelecionadasIds"
@@ -111,7 +139,7 @@
 
     <div
       class="text-end mt-3 mb-3"
-      *ngIf="tipoSelecionado === 'modulo' && idModuloSelecionado && permissoesSelecionadas.length > 0 && selecoesModificadas">
+      *ngIf="tipoSelecionado === 'modulo' && idSistemaModuloSelecionado && idModuloSelecionado && permissoesSelecionadas.length > 0 && selecoesModificadas">
 
       <button
         mat-raised-button
@@ -163,8 +191,16 @@
                   name="id_sistema"
                   [(ngModel)]="dadosSistemaPermissao.id_sistema">
 
+                  <mat-option>
+                    <ngx-mat-select-search
+                      [formControl]="sistemaFiltroCtrl"
+                      placeholderLabel="Buscar sistema..."
+                      noEntriesFoundLabel="Nenhum sistema encontrado">
+                    </ngx-mat-select-search>
+                  </mat-option>
+
                   <mat-option
-                    *ngFor="let sistema of sistemas"
+                    *ngFor="let sistema of sistemasFiltrados"
                     [value]="sistema.id">
                     {{ sistema.nome }}
                   </mat-option>
@@ -175,13 +211,27 @@
 
             <div class="col-md-4">
               <mat-form-field appearance="outline" class="w-100">
-                <mat-label>Nome</mat-label>
+                <mat-label>Nome da permissão</mat-label>
 
-                <input
-                  matInput
+                <mat-select
                   name="nome"
-                  placeholder="Digite o nome"
                   [(ngModel)]="dadosSistemaPermissao.nome">
+
+                  <mat-option>
+                    <ngx-mat-select-search
+                      [formControl]="permissaoNomeFiltroCtrl"
+                      placeholderLabel="Buscar permissão..."
+                      noEntriesFoundLabel="Nenhuma permissão encontrada">
+                    </ngx-mat-select-search>
+                  </mat-option>
+
+                  <mat-option
+                    *ngFor="let permissao of permissoesNomeFiltradas"
+                    [value]="permissao.nome">
+                    {{ permissao.nome }}
+                  </mat-option>
+
+                </mat-select>
               </mat-form-field>
             </div>
 
@@ -236,7 +286,7 @@
             <div class="col-12">
 
               <app-arvore-permissao
-                [permissoesBanco]="permissoes"
+                [permissoesBanco]="permissaoSistema"
                 [mostrarCheckbox]="false"
                 [mostrarBotaoAdd]="true"
                 (cadastrarFilhoEvent)="abrirCadastroPermissao($event)">

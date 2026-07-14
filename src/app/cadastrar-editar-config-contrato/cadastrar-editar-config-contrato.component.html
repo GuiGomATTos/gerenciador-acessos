@@ -1,0 +1,240 @@
+<form #form="ngForm">
+    <div class="container-fluid p-3">
+        <div class="card p-3 shadow-sm rounded-4 border-0">
+
+            <div class="d-flex align-items-center mb-3">
+                <mat-icon class="cor-filtro">filter_alt</mat-icon>
+                <h2 class="ms-2 mb-0 titulo">
+                    Configurar Nova Configuração de Contrato
+                </h2>
+            </div>
+
+            <div class="row">
+
+                <!-- Usuário -->
+                <div class="col-md-4">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Usuário</mat-label>
+
+                        <input
+                            matInput
+                            name="usuario"
+                            required
+                            [(ngModel)]="dados.usuario"
+                            #usuario="ngModel">
+
+                        <mat-error *ngIf="usuario.invalid && usuario.touched">
+                            Campo obrigatório
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Senha -->
+                <div class="col-md-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Senha</mat-label>
+
+                        <input
+                            matInput
+                            required
+                            name="senha"
+                            [type]="mostrarSenha ? 'text' : 'password'"
+                            placeholder="Digite a senha"
+                            [(ngModel)]="dados.senha"
+                            #senha="ngModel">
+
+                        <button
+                            mat-icon-button
+                            matSuffix
+                            type="button"
+                            (click)="mostrarSenha = !mostrarSenha">
+
+                            <mat-icon>
+                                {{ mostrarSenha ? 'visibility_off' : 'visibility' }}
+                            </mat-icon>
+                        </button>
+
+                        <mat-error *ngIf="senha.invalid && senha.touched">
+                            Campo obrigatório
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Base -->
+                <div class="col-md-5">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Base</mat-label>
+
+                        <input
+                            matInput
+                            required
+                            name="base"
+                            placeholder="Digite a base"
+                            [(ngModel)]="dados.base"
+                            #base="ngModel">
+
+                        <mat-error *ngIf="base.invalid && base.touched">
+                            Campo obrigatório
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Host -->
+                <div class="col-md-4">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Host</mat-label>
+
+                        <input
+                            matInput
+                            required
+                            name="host"
+                            placeholder="Digite o host"
+                            [(ngModel)]="dados.host"
+                            #host="ngModel">
+
+                        <mat-error *ngIf="host.invalid && host.touched">
+                            Campo obrigatório
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Porta -->
+                <div class="col-md-2">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Porta</mat-label>
+
+                        <input
+                            matInput
+                            required
+                            type="text"
+                            inputmode="numeric"
+                            pattern="[0-9]*"
+                            maxlength="10"
+                            name="porta"
+                            placeholder="Digite a porta"
+                            [(ngModel)]="dados.porta"
+                            (input)="somenteNumeros($event)"
+                            #porta="ngModel">
+
+                        <mat-error *ngIf="porta.invalid && porta.touched">
+                            Campo obrigatório
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Prefixo URL -->
+                <div class="col-md-6">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Prefixo URL</mat-label>
+
+                        <input
+                            matInput
+                            required
+                            type="text"
+                            name="prefixoUrl"
+                            placeholder="Digite o prefixo da URL"
+                            [(ngModel)]="dados.prefixo_url"
+                            #prefixoUrl="ngModel">
+
+                        <mat-error *ngIf="prefixoUrl.invalid && prefixoUrl.touched">
+                            Campo obrigatório
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Contrato (Modo Edição) -->
+                <div class="col-md-5" *ngIf="modoEditar">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Contrato</mat-label>
+
+                        <input
+                            matInput
+                            type="text"
+                            name="contrato"
+                            [disabled]="true"
+                            [(ngModel)]="dados.contrato">
+                    </mat-form-field>
+                </div>
+
+                <!-- Contrato (Cadastro) -->
+                <div class="col-md-5" *ngIf="!modoEditar">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Selecione um contrato para vincular</mat-label>
+
+                        <mat-select
+                            required
+                            [(ngModel)]="dados.contrato"
+                            name="contrato"
+                            #contrato="ngModel">
+
+                            <mat-option
+                                *ngFor="let contrato of dadosContratosClientesNaoVinculados"
+                                [value]="contrato.id">
+
+                                {{ contrato.cliente }} - Contrato:
+                                {{ contrato.numero_contrato }}
+
+                            </mat-option>
+
+                        </mat-select>
+
+                        <mat-error *ngIf="contrato.invalid && contrato.touched">
+                            Campo obrigatório
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Checkbox -->
+                <div
+                    class="col-md-3 d-flex align-items-center"
+                    *ngIf="modoEditar">
+
+                    <mat-checkbox
+                        [(ngModel)]="dados.ativo"
+                        name="ativo">
+
+                        {{ dados.ativo ? 'Ativo' : 'Inativo' }}
+
+                    </mat-checkbox>
+
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-12 d-flex justify-content-end gap-2">
+                    <button 
+                        mat-raised-button
+                        class="btn-voltar"
+                        type="button"
+                        (click)="cancelarVoltar(true)">
+
+                        <mat-icon>navigate_before</mat-icon>
+                        Voltar
+                    </button>
+                    <button 
+                        *ngIf="modoEditar"
+                        mat-raised-button
+                        class="btn-cancelar"
+                        type="button"
+                        (click)="cancelarVoltar(false)">
+
+                        <mat-icon>cancel</mat-icon>
+                        Cancelar
+                    </button>
+                    <button
+                        mat-raised-button
+                        class="btn-cadastrar"
+                        type="button"
+                        [disabled]="form.invalid"
+                        (click)="salvarConfiguracao()">
+
+                        <mat-icon>save</mat-icon>
+                        {{ modoEditar ? 'Salvar Edição' : 'Salvar Configurações' }}
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</form>
